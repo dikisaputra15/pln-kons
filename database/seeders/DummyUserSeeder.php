@@ -16,9 +16,22 @@ class DummyUserSeeder extends Seeder
             return;
         }
 
-        User::query()->firstOrCreate(
+        // Reset cache role & permission Spatie sebelum seeding
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+
+        // 1. Buat role 'admin' (aman jika sudah ada)
+        $adminRole = Role::firstOrCreate([
+            'name' => 'admin',
+            'guard_name' => 'web',
+        ]);
+
+        // 2. Buat atau ambil user admin
+        $user = User::query()->firstOrCreate(
             ['email' => 'admin@gmail.com'],
-            ['name' => 'Admin', 'password' => 'admin12345'],
+            ['username' => 'admin', 'name' => 'Admin', 'password' => 'admin12345'],
         );
+
+        // 3. Assign role 'admin' ke user
+        $user->assignRole($adminRole);
     }
 }

@@ -21,7 +21,9 @@ class ExampleTest extends TestCase
             ->assertOk()
             ->assertViewIs('auth.login')
             ->assertSee('stisla/dist/assets/css/style.css')
-            ->assertSee('name="_token"', false);
+            ->assertSee('name="_token"', false)
+            ->assertSee('name="username"', false)
+            ->assertDontSee('name="email"', false);
     }
 
     public function test_guests_must_sign_in_to_access_home(): void
@@ -34,7 +36,7 @@ class ExampleTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this->post(route('login.store'), [
-            'email' => $user->email,
+            'username' => strtoupper($user->username),
             'password' => 'password',
         ]);
 
@@ -42,18 +44,30 @@ class ExampleTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_email_does_not_work_as_the_login_identifier(): void
+    {
+        $user = User::factory()->create();
+
+        $this->from(route('login'))->post(route('login.store'), [
+            'username' => $user->email,
+            'password' => 'password',
+        ])->assertSessionHasErrors('username');
+
+        $this->assertGuest();
+    }
+
     public function test_invalid_credentials_display_an_error_on_the_login_form(): void
     {
         $user = User::factory()->create();
 
         $response = $this->followingRedirects()->from(route('login'))->post(route('login.store'), [
-            'email' => $user->email,
+            'username' => $user->username,
             'password' => 'incorrect-password',
         ]);
 
         $response->assertOk()
-            ->assertSee('id="email-error"', false)
-            ->assertSee($user->email);
+            ->assertSee('id="username-error"', false)
+            ->assertSee($user->username);
 
         $this->assertGuest();
     }

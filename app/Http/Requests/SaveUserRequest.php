@@ -14,6 +14,10 @@ class SaveUserRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
+        if (is_string($this->input('username'))) {
+            $this->merge(['username' => Str::lower($this->input('username'))]);
+        }
+
         if (is_string($this->input('email'))) {
             $this->merge(['email' => Str::lower($this->input('email'))]);
         }
@@ -24,14 +28,16 @@ class SaveUserRequest extends FormRequest
     {
         $user = $this->route('user');
         $email = Rule::unique(User::class);
+        $username = Rule::unique(User::class);
 
         if ($user) {
             $email->ignore($user);
+            $username->ignore($user);
         }
 
         return [
             'id_unit' => ['bail', 'required', 'integer', 'exists:units,id'],
-            'username' => ['required', 'string', 'max:255'],
+            'username' => ['bail', 'required', 'string', 'max:255', $username],
             'nip' => ['required', 'string', 'max:255'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['bail', 'required', 'string', 'email', 'max:255', $email],
@@ -67,6 +73,7 @@ class SaveUserRequest extends FormRequest
             'string' => ':Attribute harus berupa teks.',
             'max.string' => ':Attribute maksimal :max karakter.',
             'email.email' => 'Alamat email tidak valid.',
+            'username.unique' => 'Username sudah digunakan.',
             'email.unique' => 'Email sudah digunakan.',
             'id_unit.integer' => 'Pilihan Unit tidak valid.',
             'id_unit.exists' => 'Unit yang dipilih tidak ditemukan.',

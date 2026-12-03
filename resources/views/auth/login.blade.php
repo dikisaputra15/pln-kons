@@ -3,7 +3,7 @@
         <form method="POST" action="{{ route('login.store') }}">
             @csrf
 
-            <x-stisla.form-input name="email" label="Email" type="email" :value="old('email')"
+            <x-stisla.form-input name="username" label="Username" type="text" :value="old('username')"
                 autocomplete="username" required autofocus />
 
             <x-stisla.form-input name="password" label="Kata sandi" type="password"

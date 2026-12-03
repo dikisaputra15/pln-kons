@@ -1,0 +1,64 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Khs;
+use App\Models\Pelaksana;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class KhsControllerTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guests_cannot_manage_khs(): void
+    {
+        $this->get(route('khs.index'))->assertRedirectToRoute('login');
+        $this->post(route('khs.store'))->assertRedirectToRoute('login');
+    }
+
+    public function test_signed_in_users_can_manage_khs_for_a_pelaksana(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $pelaksana = Pelaksana::query()->create(['nama_pelaksana' => 'PT Karya Listrik']);
+        $otherPelaksana = Pelaksana::query()->create(['nama_pelaksana' => 'PT Mitra Teknik']);
+        $data = ['id_pelaksana' => $pelaksana->id, 'nama_khs' => 'Pembangunan Jaringan', 'pagu_khs' => '1500000.75', 'total_nilai_kontrak' => '1000000.25'];
+
+        $this->get(route('home'))->assertOk()->assertSee(route('khs.index'));
+        $this->get(route('khs.create'))->assertOk()->assertSeeText('PT Karya Listrik');
+        $this->post(route('khs.store'), $data)->assertRedirectToRoute('khs.index');
+        $this->assertDatabaseHas(Khs::class, $data);
+
+        $khs = $pelaksana->khs()->sole();
+
+        $this->get(route('khs.index'))->assertOk()
+            ->assertSeeTextInOrder(['Pembangunan Jaringan', 'PT Karya Listrik', '1500000.75', '1000000.25']);
+        $this->get(route('khs.edit', $khs))->assertOk()
+            ->assertSee('value="'.$pelaksana->id.'" selected', false)
+            ->assertSee('value="1500000.75"', false)
+            ->assertSee('value="1000000.25"', false);
+
+        $updatedData = ['id_pelaksana' => $otherPelaksana->id, 'nama_khs' => 'Penggantian Jaringan', 'pagu_khs' => 2500000, 'total_nilai_kontrak' => 2000000];
+        $this->put(route('khs.update', $khs), $updatedData)->assertRedirectToRoute('khs.index');
+        $this->assertDatabaseHas(Khs::class, ['id' => $khs->id, ...$updatedData]);
+
+        $this->delete(route('khs.destroy', $khs))->assertRedirectToRoute('khs.index');
+        $this->assertModelMissing($khs);
+    }
+
+    public function test_khs_requires_an_existing_pelaksana_valid_name_and_valid_amounts(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('khs.create'))->assertOk()->assertSee(route('pelaksanas.create'));
+        $this->post(route('khs.store'), [
+            'id_pelaksana' => 999,
+            'nama_khs' => str_repeat('A', 256),
+            'pagu_khs' => -1,
+            'total_nilai_kontrak' => '1e999',
+        ])->assertSessionHasErrors(['id_pelaksana', 'nama_khs', 'pagu_khs', 'total_nilai_kontrak']);
+
+        $this->assertDatabaseEmpty(Khs::class);
+    }
+}

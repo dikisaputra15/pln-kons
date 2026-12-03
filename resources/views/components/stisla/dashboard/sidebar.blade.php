@@ -11,7 +11,7 @@
         <a href="{{ route('home') }}" class="nav-link"><i class="fas fa-fire"></i><span>Dashboard</span></a>
       </li>
       <li class="menu-header">Data Master</li>
-      <li @class(['dropdown', 'active' => request()->routeIs('tarifs.*', 'dayas.*', 'uids.*', 'units.*', 'users.*', 'roles.*', 'gis.*', 'jenispengadaans.*', 'satuans.*', 'kategoris.*', 'jenispekerjaans.*', 'subjenispekerjaans.*', 'penyambungans.*')])>
+      <li @class(['dropdown', 'active' => request()->routeIs('tarifs.*', 'dayas.*', 'uids.*', 'units.*', 'users.*', 'roles.*', 'gis.*', 'jenispengadaans.*', 'satuans.*', 'kategoris.*', 'jenispekerjaans.*', 'subjenispekerjaans.*', 'penyambungans.*', 'dayapelanggans.*', 'programs.*', 'prks.*', 'pelaksanas.*', 'khs.*', 'kontraks.*')])>
         <a href="#" class="nav-link has-dropdown"><i class="fas fa-columns"></i> <span>Master</span></a>
         <ul class="dropdown-menu">
           <li @class(['active' => request()->routeIs('uids.*')])>
@@ -55,18 +55,40 @@
           <li @class(['active' => request()->routeIs('penyambungans.*')])>
             <a class="nav-link" href="{{ route('penyambungans.index') }}" @if(request()->routeIs('penyambungans.*')) aria-current="true" @endif>Penyambungan</a>
           </li>
+          <li @class(['active' => request()->routeIs('dayapelanggans.*')])>
+            <a class="nav-link" href="{{ route('dayapelanggans.index') }}" @if(request()->routeIs('dayapelanggans.*')) aria-current="true" @endif>Daya Pelanggan</a>
+          </li>
+          <li @class(['active' => request()->routeIs('programs.*')])>
+            <a class="nav-link" href="{{ route('programs.index') }}" @if(request()->routeIs('programs.*')) aria-current="true" @endif>Program</a>
+          </li>
+          <li @class(['active' => request()->routeIs('prks.*')])>
+            <a class="nav-link" href="{{ route('prks.index') }}" @if(request()->routeIs('prks.*')) aria-current="true" @endif>PRK</a>
+          </li>
+          <li @class(['active' => request()->routeIs('pelaksanas.*')])>
+            <a class="nav-link" href="{{ route('pelaksanas.index') }}" @if(request()->routeIs('pelaksanas.*')) aria-current="true" @endif>Pelaksana</a>
+          </li>
+          <li @class(['active' => request()->routeIs('khs.*')])>
+            <a class="nav-link" href="{{ route('khs.index') }}" @if(request()->routeIs('khs.*')) aria-current="true" @endif>KHS</a>
+          </li>
+          <li @class(['active' => request()->routeIs('kontraks.*')])>
+            <a class="nav-link" href="{{ route('kontraks.index') }}" @if(request()->routeIs('kontraks.*')) aria-current="true" @endif>Kontrak</a>
+        </li>
         </ul>
       </li>
 
       <li class="menu-header">Data Proses</li>
-      <li class="dropdown">
+      <li @class(['dropdown', 'active' => request()->routeIs('trafogis.*', 'penyulangs.*', 'gardudistribusis.*')])>
         <a href="#" class="nav-link has-dropdown"><i class="fas fa-th-large"></i> <span>Proses</span></a>
         <ul class="dropdown-menu">
-          <li><a class="nav-link" href="{{ asset('stisla/dist/components-article.html') }}">Trafo GI</a></li>
-        <li><a class="nav-link beep beep-sidebar" href="{{ asset('stisla/dist/components-avatar.html') }}">Penyulang</a></li>
-        <li><a class="nav-link" href="{{ asset('stisla/dist/components-chat-box.html') }}">Gardu Distribusi</a></li>
-        <li><a class="nav-link beep beep-sidebar" href="{{ asset('stisla/dist/components-empty-state.html') }}">Data Pelanggan</a></li>
-          <li><a class="nav-link beep beep-sidebar" href="{{ asset('stisla/dist/components-hero.html') }}">Daya Pelanggan</a></li>
+          <li @class(['active' => request()->routeIs('trafogis.*')])>
+            <a class="nav-link" href="{{ route('trafogis.index') }}" @if(request()->routeIs('trafogis.*')) aria-current="true" @endif>Trafo GI</a>
+          </li>
+          <li @class(['active' => request()->routeIs('penyulangs.*')])>
+            <a class="nav-link" href="{{ route('penyulangs.index') }}" @if(request()->routeIs('penyulangs.*')) aria-current="true" @endif>Penyulang</a>
+          </li>
+          <li @class(['active' => request()->routeIs('gardudistribusis.*')])>
+            <a class="nav-link" href="{{ route('gardudistribusis.index') }}" @if(request()->routeIs('gardudistribusis.*')) aria-current="true" @endif>Gardu Distribusi</a>
+          </li>
         <li><a class="nav-link" href="{{ asset('stisla/dist/components-multiple-upload.html') }}">Item</a></li>
           <li><a class="nav-link beep beep-sidebar" href="{{ asset('stisla/dist/components-pricing.html') }}">List Template</a></li>
         <li><a class="nav-link" href="{{ asset('stisla/dist/components-statistic.html') }}">Template</a></li>

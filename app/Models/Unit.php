@@ -23,4 +23,9 @@ class Unit extends Model
     {
         return $this->hasMany(Gi::class, 'id_unit');
     }
+
+    public function program(): HasMany
+    {
+        return $this->hasMany(Program::class, 'id_unit');
+    }
 }
