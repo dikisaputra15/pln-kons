@@ -15,4 +15,9 @@ class Pelaksana extends Model
     {
         return $this->hasMany(Khs::class, 'id_pelaksana');
     }
+
+    public function kontrakMaterial(): HasMany
+    {
+        return $this->hasMany(Kontrakmaterial::class, 'id_pelaksana');
+    }
 }

@@ -9,8 +9,10 @@ use App\Http\Controllers\JenisController;
 use App\Http\Controllers\JenispekerjaanController;
 use App\Http\Controllers\JenispengadaanController;
 use App\Http\Controllers\KategoriController;
+use App\Http\Controllers\KeluarmasukmaterialController;
 use App\Http\Controllers\KhsController;
 use App\Http\Controllers\KontrakController;
+use App\Http\Controllers\KontrakmaterialController;
 use App\Http\Controllers\ListrabController;
 use App\Http\Controllers\ListtemplateController;
 use App\Http\Controllers\PelaksanaController;
@@ -91,6 +93,8 @@ Route::middleware('auth')->group(function (): void {
     Route::resource('listrabs', ListrabController::class);
     Route::resource('rabs', RabController::class);
     Route::resource('stokmaterials', StokmaterialController::class)->except('show');
+    Route::resource('kontrakmaterials', KontrakmaterialController::class)->except('show');
+    Route::resource('keluarmasukmaterials', KeluarmasukmaterialController::class)->except('show');
 });
 
 Route::middleware(['auth:web', RoleMiddleware::using(User::ADMIN_ROLE, 'web')])->group(function (): void {

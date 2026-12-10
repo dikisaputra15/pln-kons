@@ -104,7 +104,7 @@
         </ul>
       </li>
        <li class="menu-header">Data Report</li>
-      <li @class(['dropdown', 'active' => request()->routeIs('listrabs.*', 'rabs.*', 'stokmaterials.*')])>
+      <li @class(['dropdown', 'active' => request()->routeIs('listrabs.*', 'rabs.*', 'stokmaterials.*', 'kontrakmaterials.*', 'keluarmasukmaterials.*')])>
         <a href="#" class="nav-link has-dropdown"><i class="far fa-file-alt"></i> <span>Report</span></a>
         <ul class="dropdown-menu">
           <li @class(['active' => request()->routeIs('listrabs.*')])>
@@ -115,6 +115,12 @@
           </li>
           <li @class(['active' => request()->routeIs('stokmaterials.*')])>
             <a class="nav-link" href="{{ route('stokmaterials.index') }}" @if(request()->routeIs('stokmaterials.*')) aria-current="true" @endif>Stok Material</a>
+          </li>
+          <li @class(['active' => request()->routeIs('kontrakmaterials.*')])>
+            <a class="nav-link" href="{{ route('kontrakmaterials.index') }}" @if(request()->routeIs('kontrakmaterials.*')) aria-current="true" @endif>Kontrak Material</a>
+          </li>
+          <li @class(['active' => request()->routeIs('keluarmasukmaterials.*')])>
+            <a class="nav-link" href="{{ route('keluarmasukmaterials.index') }}" @if(request()->routeIs('keluarmasukmaterials.*')) aria-current="true" @endif>Keluar Masuk Material</a>
           </li>
         </ul>
       </li>

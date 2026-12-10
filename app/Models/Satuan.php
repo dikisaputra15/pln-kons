@@ -25,4 +25,14 @@ class Satuan extends Model
     {
         return $this->hasMany(Stokmaterial::class, 'id_satuan');
     }
+
+    public function kontrakMaterial(): HasMany
+    {
+        return $this->hasMany(Kontrakmaterial::class, 'id_satuan');
+    }
+
+    public function keluarMasukMaterial(): HasMany
+    {
+        return $this->hasMany(Keluarmasukmaterial::class, 'id_satuan');
+    }
 }

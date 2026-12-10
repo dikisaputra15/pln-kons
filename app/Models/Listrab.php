@@ -93,4 +93,9 @@ class Listrab extends Model
     {
         return $this->hasMany(Rab::class, 'id_list_rab');
     }
+
+    public function keluarMasukMaterial(): HasMany
+    {
+        return $this->hasMany(Keluarmasukmaterial::class, 'id_list_rab');
+    }
 }

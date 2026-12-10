@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Stokmaterial extends Model
 {
@@ -19,5 +20,10 @@ class Stokmaterial extends Model
     public function satuan(): BelongsTo
     {
         return $this->belongsTo(Satuan::class, 'id_satuan');
+    }
+
+    public function kontrakMaterial(): HasMany
+    {
+        return $this->hasMany(Kontrakmaterial::class, 'id_material');
     }
 }
