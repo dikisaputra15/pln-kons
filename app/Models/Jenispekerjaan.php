@@ -22,4 +22,9 @@ class Jenispekerjaan extends Model
     {
         return $this->hasMany(Subjenispekerjaan::class, 'id_jenis_pekerjaan');
     }
+
+    public function item(): HasMany
+    {
+        return $this->hasMany(Item::class, 'id_jenis_pekerjaan');
+    }
 }

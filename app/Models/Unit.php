@@ -28,4 +28,14 @@ class Unit extends Model
     {
         return $this->hasMany(Program::class, 'id_unit');
     }
+
+    public function item(): HasMany
+    {
+        return $this->hasMany(Item::class, 'id_unit');
+    }
+
+    public function listRab(): HasMany
+    {
+        return $this->hasMany(Listrab::class, 'id_unit');
+    }
 }

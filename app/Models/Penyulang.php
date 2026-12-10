@@ -49,4 +49,9 @@ class Penyulang extends Model
     {
         return $this->hasMany(Gardudistribusi::class, 'id_penyulang');
     }
+
+    public function listRab(): HasMany
+    {
+        return $this->hasMany(Listrab::class, 'id_penyulang');
+    }
 }

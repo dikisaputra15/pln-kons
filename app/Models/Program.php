@@ -23,4 +23,9 @@ class Program extends Model
     {
         return $this->hasMany(Prk::class, 'id_program');
     }
+
+    public function listRab(): HasMany
+    {
+        return $this->hasMany(Listrab::class, 'id_program');
+    }
 }

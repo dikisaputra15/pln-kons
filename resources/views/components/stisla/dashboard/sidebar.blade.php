@@ -11,7 +11,7 @@
         <a href="{{ route('home') }}" class="nav-link"><i class="fas fa-fire"></i><span>Dashboard</span></a>
       </li>
       <li class="menu-header">Data Master</li>
-      <li @class(['dropdown', 'active' => request()->routeIs('tarifs.*', 'dayas.*', 'uids.*', 'units.*', 'users.*', 'roles.*', 'gis.*', 'jenispengadaans.*', 'satuans.*', 'kategoris.*', 'jenispekerjaans.*', 'subjenispekerjaans.*', 'penyambungans.*', 'dayapelanggans.*', 'programs.*', 'prks.*', 'pelaksanas.*', 'khs.*', 'kontraks.*')])>
+      <li @class(['dropdown', 'active' => request()->routeIs('tarifs.*', 'dayas.*', 'uids.*', 'units.*', 'users.*', 'roles.*', 'gis.*', 'jenispengadaans.*', 'satuans.*', 'kategoris.*', 'jenis.*', 'jenispekerjaans.*', 'subjenispekerjaans.*', 'penyambungans.*', 'dayapelanggans.*', 'programs.*', 'prks.*', 'pelaksanas.*', 'khs.*', 'kontraks.*')])>
         <a href="#" class="nav-link has-dropdown"><i class="fas fa-columns"></i> <span>Master</span></a>
         <ul class="dropdown-menu">
           <li @class(['active' => request()->routeIs('uids.*')])>
@@ -46,6 +46,9 @@
           <li @class(['active' => request()->routeIs('kategoris.*')])>
             <a class="nav-link" href="{{ route('kategoris.index') }}" @if(request()->routeIs('kategoris.*')) aria-current="true" @endif>Kategori</a>
           </li>
+          <li @class(['active' => request()->routeIs('jenis.*')])>
+            <a class="nav-link" href="{{ route('jenis.index') }}" @if(request()->routeIs('jenis.*')) aria-current="true" @endif>Jenis</a>
+          </li>
           <li @class(['active' => request()->routeIs('jenispekerjaans.*')])>
             <a class="nav-link" href="{{ route('jenispekerjaans.index') }}" @if(request()->routeIs('jenispekerjaans.*')) aria-current="true" @endif>Jenis Pekerjaan</a>
           </li>
@@ -77,7 +80,7 @@
       </li>
 
       <li class="menu-header">Data Proses</li>
-      <li @class(['dropdown', 'active' => request()->routeIs('trafogis.*', 'penyulangs.*', 'gardudistribusis.*')])>
+      <li @class(['dropdown', 'active' => request()->routeIs('trafogis.*', 'penyulangs.*', 'gardudistribusis.*', 'items.*', 'listtemplates.*', 'templates.*')])>
         <a href="#" class="nav-link has-dropdown"><i class="fas fa-th-large"></i> <span>Proses</span></a>
         <ul class="dropdown-menu">
           <li @class(['active' => request()->routeIs('trafogis.*')])>
@@ -89,16 +92,30 @@
           <li @class(['active' => request()->routeIs('gardudistribusis.*')])>
             <a class="nav-link" href="{{ route('gardudistribusis.index') }}" @if(request()->routeIs('gardudistribusis.*')) aria-current="true" @endif>Gardu Distribusi</a>
           </li>
-        <li><a class="nav-link" href="{{ asset('stisla/dist/components-multiple-upload.html') }}">Item</a></li>
-          <li><a class="nav-link beep beep-sidebar" href="{{ asset('stisla/dist/components-pricing.html') }}">List Template</a></li>
-        <li><a class="nav-link" href="{{ asset('stisla/dist/components-statistic.html') }}">Template</a></li>
+          <li @class(['active' => request()->routeIs('items.*')])>
+            <a class="nav-link" href="{{ route('items.index') }}" @if(request()->routeIs('items.*')) aria-current="true" @endif>Item</a>
+          </li>
+          <li @class(['active' => request()->routeIs('listtemplates.*')])>
+            <a class="nav-link" href="{{ route('listtemplates.index') }}" @if(request()->routeIs('listtemplates.*')) aria-current="true" @endif>List Template</a>
+          </li>
+          <li @class(['active' => request()->routeIs('templates.*')])>
+            <a class="nav-link" href="{{ route('templates.index') }}" @if(request()->routeIs('templates.*')) aria-current="true" @endif>Template</a>
+          </li>
         </ul>
       </li>
        <li class="menu-header">Data Report</li>
-      <li class="dropdown">
+      <li @class(['dropdown', 'active' => request()->routeIs('listrabs.*', 'rabs.*', 'stokmaterials.*')])>
         <a href="#" class="nav-link has-dropdown"><i class="far fa-file-alt"></i> <span>Report</span></a>
         <ul class="dropdown-menu">
-          <li><a class="nav-link" href="{{ asset('stisla/dist/forms-advanced-form.html') }}">RAB</a></li>
+          <li @class(['active' => request()->routeIs('listrabs.*')])>
+            <a class="nav-link" href="{{ route('listrabs.index') }}" @if(request()->routeIs('listrabs.*')) aria-current="true" @endif>List RAB</a>
+          </li>
+          <li @class(['active' => request()->routeIs('rabs.*')])>
+            <a class="nav-link" href="{{ route('rabs.index') }}" @if(request()->routeIs('rabs.*')) aria-current="true" @endif>RAB</a>
+          </li>
+          <li @class(['active' => request()->routeIs('stokmaterials.*')])>
+            <a class="nav-link" href="{{ route('stokmaterials.index') }}" @if(request()->routeIs('stokmaterials.*')) aria-current="true" @endif>Stok Material</a>
+          </li>
         </ul>
       </li>
 

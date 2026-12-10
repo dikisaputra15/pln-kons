@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Prk extends Model
 {
@@ -16,5 +17,10 @@ class Prk extends Model
     public function program(): BelongsTo
     {
         return $this->belongsTo(Program::class, 'id_program');
+    }
+
+    public function rab(): HasMany
+    {
+        return $this->hasMany(Rab::class, 'id_prk');
     }
 }

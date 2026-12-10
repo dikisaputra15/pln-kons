@@ -26,4 +26,14 @@ class Khs extends Model
     {
         return $this->hasMany(Kontrak::class, 'id_khs');
     }
+
+    public function item(): HasMany
+    {
+        return $this->hasMany(Item::class, 'id_khs');
+    }
+
+    public function listRab(): HasMany
+    {
+        return $this->hasMany(Listrab::class, 'id_khs');
+    }
 }
