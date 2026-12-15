@@ -14,12 +14,12 @@
                     <tr>
                         <th scope="col">Kode Unit Induk</th>
                         <th scope="col">Nama Unit Induk</th>
-                        <th scope="col" class="text-right">BPP KIT</th>
-                        <th scope="col" class="text-right">BPP TT</th>
-                        <th scope="col" class="text-right">BPP TR</th>
-                        <th scope="col" class="text-right">BPP TR + Margin</th>
-                        <th scope="col" class="text-right">Susut</th>
-                        <th scope="col" class="text-right">OEM</th>
+                        <th scope="col" class="text-right">BPP KIT (Rp.)</th>
+                        <th scope="col" class="text-right">BPP TT (Rp.)</th>
+                        <th scope="col" class="text-right">BPP TR (Rp.)</th>
+                        <th scope="col" class="text-right">BPP TR + Margin (Rp.)</th>
+                        <th scope="col" class="text-right">Susut (%)</th>
+                        <th scope="col" class="text-right">OEM (%)</th>
                         <th scope="col" class="text-right">Aksi</th>
                     </tr>
                 </thead>

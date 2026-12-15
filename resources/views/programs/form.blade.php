@@ -11,38 +11,31 @@
                         @method('PUT')
                     @endif
 
-                    @if ($units->isEmpty())
+                    @if ($uids->isEmpty())
                         <div class="alert alert-info">
-                            Tambahkan <a href="{{ route('units.create') }}">Unit</a> terlebih dahulu agar bisa membuat Program.
+                            Tambahkan <a href="{{ route('uids.create') }}">UID</a> terlebih dahulu agar bisa membuat Program.
                         </div>
                     @endif
 
-                    <div class="form-group">
-                        <label for="id_unit">Unit</label>
-                        <select id="id_unit" name="id_unit"
-                            @class(['form-control', 'is-invalid' => $errors->has('id_unit')])
-                            @error('id_unit') aria-invalid="true" aria-describedby="id_unit-error" @enderror
-                            required>
-                            <option value="">Pilih Unit</option>
-                            @foreach ($units as $unit)
-                                <option value="{{ $unit->id }}" @selected(old('id_unit', $program?->id_unit) == $unit->id)>
-                                    {{ $unit->kode_unit }} — {{ $unit->nama_unit }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('id_unit')
-                            <div id="id_unit-error" class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
+                    <x-stisla.uid-unit-select :uids="$uids" :units="$units" :record="$program" />
 
                     <x-stisla.form-input name="nama_program" label="Nama Program" type="text"
                         :value="old('nama_program', $program?->nama_program)" maxlength="255" required />
 
-                    <x-stisla.form-input name="pagu" label="Pagu" type="number"
-                        :value="old('pagu', $program?->pagu)" min="0" step="any" required />
+                    @php($totals = $program?->ringkasanAnggaran() ?? ['pagu' => 0, 'terkontrak' => 0, 'realisasi' => 0])
+                    <dl class="row">
+                        @foreach (['Pagu' => 'pagu', 'Terkontrak' => 'terkontrak', 'Realisasi' => 'realisasi'] as $label => $field)
+                            <dt class="col-5">{{ $label }}</dt>
+                            <dd class="col-7">Rp {{ number_format($totals[$field], 2, ',', '.') }}</dd>
+                            @if ($field !== 'pagu')
+                                <dt class="col-5">% {{ $label }}</dt>
+                                <dd class="col-7">{{ $totals['pagu'] > 0 ? number_format($totals[$field] / $totals['pagu'] * 100, 2, ',', '.').'%' : '—' }}</dd>
+                            @endif
+                        @endforeach
+                    </dl>
 
                     <a href="{{ route('programs.index') }}" class="btn btn-light">Batal</a>
-                    <button type="submit" class="btn btn-primary" @disabled($units->isEmpty())>
+                    <button type="submit" class="btn btn-primary" @disabled($uids->isEmpty())>
                         {{ $program ? 'Simpan Perubahan' : 'Simpan Program' }}
                     </button>
                 </form>

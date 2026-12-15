@@ -13,8 +13,14 @@
                 <thead>
                     <tr>
                         <th scope="col">Nama PRK</th>
+                        <th scope="col">UID</th>
+                        <th scope="col">Unit</th>
                         <th scope="col">Program</th>
                         <th scope="col">Pagu</th>
+                        <th scope="col">Terkontrak</th>
+                        <th scope="col">% Terkontrak</th>
+                        <th scope="col">Realisasi</th>
+                        <th scope="col">% Realisasi</th>
                         <th scope="col" class="text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -22,8 +28,15 @@
                     @forelse ($prks as $prk)
                         <tr>
                             <th scope="row">{{ $prk->nama_prk }}</th>
+                            <td>{{ $prk->unitInduk?->nama_unit_induk ?? '—' }}</td>
+                            <td>{{ $prk->unit?->nama_unit ?? '—' }}</td>
                             <td>{{ $prk->program->nama_program }}</td>
-                            <td>{{ $prk->pagu }}</td>
+                            <td class="text-nowrap">Rp {{ number_format($prk->pagu_prk ?? 0, 2, ',', '.') }}</td>
+                            @foreach (['terkontrak', 'realisasi'] as $field)
+                                @php($percent = $prk->persentase($prk->{$field} ?? 0))
+                                <td class="text-nowrap">Rp {{ number_format($prk->{$field} ?? 0, 2, ',', '.') }}</td>
+                                <td>{{ $percent === null ? '—' : number_format($percent, 2, ',', '.').'%' }}</td>
+                            @endforeach
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('prks.edit', $prk) }}" class="btn btn-outline-primary btn-sm"
                                     aria-label="Ubah PRK {{ $prk->nama_prk }}">Ubah</a>
@@ -39,7 +52,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="text-center text-muted">Belum ada data PRK.</td>
+                            <td colspan="10" class="text-center text-muted">Belum ada data PRK.</td>
                         </tr>
                     @endforelse
                 </tbody>

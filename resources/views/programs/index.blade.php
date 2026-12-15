@@ -13,9 +13,13 @@
                 <thead>
                     <tr>
                         <th scope="col">Nama Program</th>
-                        <th scope="col">Nama Unit Induk</th>
+                        <th scope="col">UID</th>
                         <th scope="col">Unit</th>
                         <th scope="col">Pagu</th>
+                        <th scope="col">Terkontrak</th>
+                        <th scope="col">% Terkontrak</th>
+                        <th scope="col">Realisasi</th>
+                        <th scope="col">% Realisasi</th>
                         <th scope="col" class="text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -23,9 +27,14 @@
                     @forelse ($programs as $program)
                         <tr>
                             <th scope="row">{{ $program->nama_program }}</th>
-                            <td>{{ $program->unit->unitInduk->nama_unit_induk }}</td>
-                            <td>{{ $program->unit->kode_unit }} — {{ $program->unit->nama_unit }}</td>
-                            <td>{{ $program->pagu }}</td>
+                            <td>{{ $program->unitInduk?->nama_unit_induk ?? '—' }}</td>
+                            <td>{{ $program->unit ? $program->unit->kode_unit.' — '.$program->unit->nama_unit : '—' }}</td>
+                            @php($totals = $program->ringkasanAnggaran())
+                            <td class="text-nowrap">Rp {{ number_format($totals['pagu'], 2, ',', '.') }}</td>
+                            @foreach (['terkontrak', 'realisasi'] as $field)
+                                <td class="text-nowrap">Rp {{ number_format($totals[$field], 2, ',', '.') }}</td>
+                                <td>{{ $totals['pagu'] > 0 ? number_format($totals[$field] / $totals['pagu'] * 100, 2, ',', '.').'%' : '—' }}</td>
+                            @endforeach
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('programs.edit', $program) }}" class="btn btn-outline-primary btn-sm"
                                     aria-label="Ubah Program {{ $program->nama_program }}">Ubah</a>
@@ -41,7 +50,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-muted">Belum ada data program.</td>
+                            <td colspan="9" class="text-center text-muted">Belum ada data program.</td>
                         </tr>
                     @endforelse
                 </tbody>

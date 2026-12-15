@@ -29,10 +29,10 @@
                             <th scope="row">{{ $keluarmasukmaterial->kontrakMaterial->stokMaterial->nama_material }}</th>
                             <td>#{{ $keluarmasukmaterial->id_kontrak_material }}</td>
                             <td>{{ $keluarmasukmaterial->listRab->no_wo }}</td>
-                            <td>{{ $keluarmasukmaterial->satuan->nama_satuan }}</td>
+                            <td>{{ $keluarmasukmaterial->kontrakMaterial->stokMaterial->satuan->nama_satuan }}</td>
                             <td>{{ $keluarmasukmaterial->volume }}</td>
                             <td>{{ $keluarmasukmaterial->jenis }}</td>
-                            <td>{{ $keluarmasukmaterial->keluar_masuk }}</td>
+                            <td>{{ $keluarmasukmaterial::ARAH_PER_JENIS[$keluarmasukmaterial->jenis] ?? $keluarmasukmaterial->keluar_masuk }}</td>
                             <td>{{ $keluarmasukmaterial->tgl_keluar_masuk }}</td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('keluarmasukmaterials.edit', $keluarmasukmaterial) }}" class="btn btn-outline-primary btn-sm"

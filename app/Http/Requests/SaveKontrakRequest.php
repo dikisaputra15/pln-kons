@@ -4,17 +4,27 @@ namespace App\Http\Requests;
 
 use App\Models\Kontrak;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 
 class SaveKontrakRequest extends FormRequest
 {
-    /** @return array<string, list<string>> */
+    protected function prepareForValidation(): void
+    {
+        if ($this->input('jenis_kontrak') === 'NON KHS') {
+            $this->merge(['id_khs' => null]);
+        }
+    }
+
+    /** @return array<string, list<string|Exists>> */
     public function rules(): array
     {
         return [
-            'id_khs' => ['bail', 'required', 'integer', 'exists:khs,id'],
+            'id_khs' => ['bail', 'required_if:jenis_kontrak,KHS', 'nullable', 'integer', 'exists:khs,id'],
             'uraian_kontrak' => ['bail', 'required', 'string', 'max:255'],
             'jenis_kontrak' => ['bail', 'required', 'string', 'in:'.implode(',', Kontrak::JENIS_KONTRAK)],
-            'nilai_kontrak' => ['bail', 'required', 'numeric', 'min:0', 'max:1.7976931348623157e308'],
+            'id_program' => ['bail', 'nullable', 'integer', 'exists:programs,id'],
+            'id_prk' => ['bail', 'nullable', 'integer', Rule::exists('prks', 'id')->where('id_program', $this->integer('id_program'))],
         ];
     }
 
@@ -24,9 +34,9 @@ class SaveKontrakRequest extends FormRequest
         return [
             'required' => ':Attribute wajib diisi.',
             'string' => ':Attribute harus berupa teks.',
-            'numeric' => ':Attribute harus berupa angka.',
-            'min.numeric' => ':Attribute minimal :min.',
-            'max.numeric' => ':Attribute melebihi batas yang dapat disimpan.',
+            'id_khs.required_if' => 'KHS wajib dipilih untuk jenis kontrak KHS.',
+            'id_program.exists' => 'Program tidak ditemukan.',
+            'id_prk.exists' => 'PRK tidak tersedia untuk Program yang dipilih.',
             'max.string' => ':Attribute maksimal :max karakter.',
             'jenis_kontrak.in' => 'Pilih jenis kontrak KHS atau NON KHS.',
             'id_khs.integer' => 'Pilihan KHS tidak valid.',
@@ -41,7 +51,8 @@ class SaveKontrakRequest extends FormRequest
             'id_khs' => 'KHS',
             'uraian_kontrak' => 'Uraian Kontrak',
             'jenis_kontrak' => 'Jenis Kontrak',
-            'nilai_kontrak' => 'Nilai Kontrak',
+            'id_program' => 'Program',
+            'id_prk' => 'PRK',
         ];
     }
 }

@@ -29,28 +29,26 @@ class KontrakmaterialControllerTest extends TestCase
         $data = [
             'id_material' => $material->id,
             'id_pelaksana' => $pelaksana->id,
-            'id_satuan' => $satuan->id,
             'volume' => '12.5',
             'tgl_aktif' => '2026-01-05',
             'tgl_berakhir' => '2026-01-31',
-            'tgl_terkirim' => '2026-01-15',
         ];
 
         $this->get(route('home'))->assertOk()->assertSee(route('kontrakmaterials.index'));
         $this->get(route('kontrakmaterials.create'))->assertOk()->assertSeeText('Kabel NYY');
 
         $this->post(route('kontrakmaterials.store'), $data)->assertRedirectToRoute('kontrakmaterials.index');
-        $this->assertDatabaseHas('kontrakmaterials', $data);
+        $this->assertDatabaseHas('kontrakmaterials', [...$data, 'id_satuan' => $satuan->id, 'tgl_terkirim' => null]);
         $kontrakmaterial = Kontrakmaterial::query()->sole();
 
         $this->get(route('kontrakmaterials.index'))->assertOk()->assertSeeTextInOrder([
-            'Kabel NYY', 'PT Pelaksana', 'Meter', '12.5', '2026-01-05', '2026-01-31', '2026-01-15',
+            'Penyedia', 'Tanggal Pengiriman', 'Kabel NYY', 'PT Pelaksana', 'Meter', '12.5', '2026-01-05', '2026-01-31', '—',
         ]);
         $this->get(route('kontrakmaterials.edit', $kontrakmaterial))
             ->assertOk()
-            ->assertSee('value="2026-01-15"', false);
+            ->assertSee('placeholder="Diambil dari tabel Keluar Masuk Material"', false);
 
-        $changes = ['volume' => '15.25', 'tgl_terkirim' => '2026-01-16'];
+        $changes = ['volume' => '15.25'];
         $this->put(route('kontrakmaterials.update', $kontrakmaterial), [...$data, ...$changes])
             ->assertRedirectToRoute('kontrakmaterials.index');
         $this->assertDatabaseHas('kontrakmaterials', ['id' => $kontrakmaterial->id, ...$changes]);
@@ -75,10 +73,8 @@ class KontrakmaterialControllerTest extends TestCase
             ->assertSessionHasErrors([
                 'id_material',
                 'id_pelaksana',
-                'id_satuan',
                 'volume',
                 'tgl_berakhir' => 'Tanggal Berakhir harus sama dengan atau setelah Tanggal Aktif.',
-                'tgl_terkirim',
             ]);
 
         $this->assertDatabaseEmpty('kontrakmaterials');

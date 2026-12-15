@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -28,6 +29,14 @@ class Item extends Model
             'harga_satuan_analisa' => 'decimal:2',
             'harga_satuan_kontrak' => 'decimal:2',
         ];
+    }
+
+    /** @return Builder<Item> */
+    public static function materialItems(): Builder
+    {
+        return static::query()
+            ->whereRelation('jenis', 'nama_jenis', 'Material')
+            ->where('uraian_item', '!=', '');
     }
 
     public function jenis(): BelongsTo

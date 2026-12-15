@@ -25,7 +25,7 @@ class PrkControllerTest extends TestCase
         $unit = $uid->unit()->create(['kode_unit' => 'U01', 'nama_unit' => 'Unit Tangerang']);
         $program = $unit->program()->create(['nama_program' => 'Perluasan Jaringan', 'pagu' => 5000000]);
         $otherProgram = $unit->program()->create(['nama_program' => 'Penguatan Jaringan', 'pagu' => 7000000]);
-        $data = ['id_program' => $program->id, 'nama_prk' => 'Pembangunan Jaringan', 'pagu' => '1500000.75'];
+        $data = ['id_program' => $program->id, 'nama_prk' => 'Pembangunan Jaringan', 'id_unit_induk' => $uid->id, 'id_unit' => $unit->id];
 
         $this->get(route('home'))->assertOk()->assertSee(route('prks.index'));
         $this->get(route('prks.create'))->assertOk()->assertSeeText('Perluasan Jaringan');
@@ -35,12 +35,16 @@ class PrkControllerTest extends TestCase
         $prk = $program->prk()->sole();
 
         $this->get(route('prks.index'))->assertOk()
-            ->assertSeeTextInOrder(['Pembangunan Jaringan', 'Perluasan Jaringan', '1500000.75']);
+            ->assertSeeTextInOrder(['Pembangunan Jaringan', 'Unit Induk Banten', 'Unit Tangerang', 'Perluasan Jaringan', 'Rp 0,00', '—']);
         $this->get(route('prks.edit', $prk))->assertOk()
             ->assertSee('value="'.$program->id.'" selected', false)
-            ->assertSee('value="1500000.75"', false);
+            ->assertSee('Tanpa Unit (tingkat UID)', false);
 
-        $updatedData = ['id_program' => $otherProgram->id, 'nama_prk' => 'Penggantian Jaringan', 'pagu' => 2500000];
+        $updatedData = ['id_program' => $otherProgram->id, 'nama_prk' => 'Penggantian Jaringan', 'id_unit_induk' => $uid->id, 'id_unit' => null];
+        $otherUid = Uid::query()->create(['kode_unit_induk' => 'UID02', 'nama_unit_induk' => 'UID Lain']);
+        $this->put(route('prks.update', $prk), [...$data, 'id_unit_induk' => $otherUid->id])
+            ->assertSessionHasErrors('id_unit');
+
         $this->put(route('prks.update', $prk), $updatedData)->assertRedirectToRoute('prks.index');
         $this->assertDatabaseHas(Prk::class, ['id' => $prk->id, ...$updatedData]);
 
@@ -48,7 +52,7 @@ class PrkControllerTest extends TestCase
         $this->assertModelMissing($prk);
     }
 
-    public function test_prk_requires_an_existing_program_valid_name_and_nonnegative_pagu(): void
+    public function test_prk_requires_an_existing_program_valid_name_and_uid(): void
     {
         $this->actingAs(User::factory()->create());
 
@@ -56,8 +60,8 @@ class PrkControllerTest extends TestCase
         $this->post(route('prks.store'), [
             'id_program' => 999,
             'nama_prk' => str_repeat('A', 256),
-            'pagu' => -1,
-        ])->assertSessionHasErrors(['id_program', 'nama_prk', 'pagu']);
+            'id_unit_induk' => 999,
+        ])->assertSessionHasErrors(['id_program', 'nama_prk', 'id_unit_induk']);
 
         $this->assertDatabaseEmpty(Prk::class);
     }

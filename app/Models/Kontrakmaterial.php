@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Kontrakmaterial extends Model
 {
@@ -15,7 +16,6 @@ class Kontrakmaterial extends Model
         'volume',
         'tgl_aktif',
         'tgl_berakhir',
-        'tgl_terkirim',
     ];
 
     public function stokMaterial(): BelongsTo
@@ -31,6 +31,11 @@ class Kontrakmaterial extends Model
     public function satuan(): BelongsTo
     {
         return $this->belongsTo(Satuan::class, 'id_satuan');
+    }
+
+    public function transaksiTerakhir(): HasOne
+    {
+        return $this->keluarMasukMaterial()->one()->latestOfMany();
     }
 
     public function keluarMasukMaterial(): HasMany

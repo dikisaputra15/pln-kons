@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Stokmaterial;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SaveKontrakmaterialRequest extends FormRequest
@@ -12,12 +13,19 @@ class SaveKontrakmaterialRequest extends FormRequest
         return [
             'id_material' => ['bail', 'required', 'integer', 'exists:stokmaterials,id'],
             'id_pelaksana' => ['bail', 'required', 'integer', 'exists:pelaksanas,id'],
-            'id_satuan' => ['bail', 'required', 'integer', 'exists:satuans,id'],
             'volume' => ['bail', 'required', 'numeric', 'between:0,'.PHP_FLOAT_MAX],
             'tgl_aktif' => ['required', 'date_format:Y-m-d'],
             'tgl_berakhir' => ['bail', 'required', 'date_format:Y-m-d', 'after_or_equal:tgl_aktif'],
-            'tgl_terkirim' => ['required', 'date_format:Y-m-d'],
         ];
+    }
+
+    /** @return array<string, mixed> */
+    public function contractData(): array
+    {
+        $data = $this->validated();
+        $data['id_satuan'] = Stokmaterial::query()->findOrFail($data['id_material'])->id_satuan;
+
+        return $data;
     }
 
     /** @return array<string, string> */
@@ -39,12 +47,10 @@ class SaveKontrakmaterialRequest extends FormRequest
     {
         return [
             'id_material' => 'Material',
-            'id_pelaksana' => 'Pelaksana',
-            'id_satuan' => 'Satuan',
+            'id_pelaksana' => 'Penyedia',
             'volume' => 'Volume',
             'tgl_aktif' => 'Tanggal Aktif',
             'tgl_berakhir' => 'Tanggal Berakhir',
-            'tgl_terkirim' => 'Tanggal Terkirim',
         ];
     }
 }

@@ -38,11 +38,15 @@
                     <x-stisla.form-input name="nama_khs" label="Nama KHS" type="text"
                         :value="old('nama_khs', $khs?->nama_khs)" maxlength="255" required />
 
-                    <x-stisla.form-input name="pagu_khs" label="Pagu KHS" type="number"
-                        :value="old('pagu_khs', $khs?->pagu_khs)" min="0" step="any" required />
+                    <x-stisla.form-input name="pagu_khs" label="Pagu KHS (Rp)" type="text" inputmode="decimal"
+                        :value="old('pagu_khs', $khs ? number_format($khs->pagu_khs, 2, ',', '.') : '')"
+                        placeholder="1.500.000,00" required />
 
-                    <x-stisla.form-input name="total_nilai_kontrak" label="Total Nilai Kontrak" type="number"
-                        :value="old('total_nilai_kontrak', $khs?->total_nilai_kontrak)" min="0" step="any" required />
+                    <div class="form-group">
+                        <label for="total_nilai_kontrak">Total Nilai Kontrak</label>
+                        <input id="total_nilai_kontrak" class="form-control" readonly
+                            value="Rp {{ number_format($khs?->totalNilaiKontrak() ?? 0, 2, ',', '.') }}">
+                    </div>
 
                     <a href="{{ route('khs.index') }}" class="btn btn-light">Batal</a>
                     <button type="submit" class="btn btn-primary" @disabled($pelaksanas->isEmpty())>

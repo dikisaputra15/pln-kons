@@ -7,9 +7,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Keluarmasukmaterial extends Model
 {
-    public const JENIS_OPTIONS = ['PR', 'Return', 'STO', 'Reservasi'];
-
-    public const KELUAR_MASUK_OPTIONS = ['keluar', 'masuk'];
+    public const ARAH_PER_JENIS = [
+        'PO' => 'masuk',
+        'Return' => 'masuk',
+        'STO' => 'keluar',
+        'Reservasi' => 'keluar',
+    ];
 
     protected $fillable = [
         'id_kontrak_material',

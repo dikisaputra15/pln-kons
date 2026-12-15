@@ -4,10 +4,12 @@ namespace App\Http\Requests;
 
 use App\Models\Penyulang;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 
 class SavePenyulangRequest extends FormRequest
 {
-    /** @return array<string, list<string>> */
+    /** @return array<string, list<string|Exists>> */
     public function rules(): array
     {
         // DECIMAL(8,2) can store up to 999999.99 MVA.
@@ -15,7 +17,11 @@ class SavePenyulangRequest extends FormRequest
         $ampere = ['bail', 'required', 'numeric', 'min:0', 'max:'.$maxAmpere];
 
         return [
-            'id_trafo_gi' => ['bail', 'required', 'integer', 'exists:trafogis,id'],
+            'id_gi' => ['bail', 'required', 'integer', 'exists:gis,id'],
+            'id_trafo_gi' => [
+                'bail', 'required', 'integer',
+                Rule::exists('trafogis', 'id')->where('id_gi', $this->integer('id_gi')),
+            ],
             'nama_penyulang' => ['required', 'string', 'max:255'],
             'jenis_penyulang' => ['bail', 'required', 'string', 'in:'.implode(',', Penyulang::JENIS_PENYULANG)],
             'kapasitas_ampere' => $ampere,
@@ -34,8 +40,10 @@ class SavePenyulangRequest extends FormRequest
             'numeric' => ':Attribute harus berupa angka.',
             'min.numeric' => ':Attribute minimal :min.',
             'max.numeric' => ':Attribute maksimal :max.',
+            'id_gi.integer' => 'Pilihan GI tidak valid.',
+            'id_gi.exists' => 'GI yang dipilih tidak ditemukan.',
             'id_trafo_gi.integer' => 'Pilihan Trafo GI tidak valid.',
-            'id_trafo_gi.exists' => 'Trafo GI yang dipilih tidak ditemukan.',
+            'id_trafo_gi.exists' => 'Trafo tidak tersedia untuk GI yang dipilih.',
             'jenis_penyulang.in' => 'Pilih jenis penyulang yang tersedia.',
         ];
     }
@@ -44,6 +52,7 @@ class SavePenyulangRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'id_gi' => 'Nama GI',
             'id_trafo_gi' => 'Trafo GI',
             'nama_penyulang' => 'Nama Penyulang',
             'jenis_penyulang' => 'Jenis Penyulang',

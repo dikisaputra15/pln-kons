@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SavePrkRequest;
 use App\Models\Prk;
 use App\Models\Program;
+use App\Models\Uid;
+use App\Models\Unit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -14,7 +16,8 @@ class PrkController extends Controller
     {
         return view('prks.index', [
             'prks' => Prk::query()
-                ->with('program:id,nama_program')
+                ->with(['program:id,nama_program', 'unitInduk:id,nama_unit_induk', 'unit:id,nama_unit'])
+                ->withSum(Prk::TOTALS, 'jumlah_harga')
                 ->orderBy('nama_prk')
                 ->orderBy('id')
                 ->paginate(15),
@@ -35,6 +38,8 @@ class PrkController extends Controller
 
     public function edit(Prk $prk): View
     {
+        $prk->loadSum(Prk::TOTALS, 'jumlah_harga');
+
         return $this->form($prk);
     }
 
@@ -56,6 +61,8 @@ class PrkController extends Controller
     {
         return view('prks.form', [
             'prk' => $prk,
+            'uids' => Uid::query()->orderBy('nama_unit_induk')->get(['id', 'kode_unit_induk', 'nama_unit_induk']),
+            'units' => Unit::query()->orderBy('nama_unit')->get(['id', 'id_unit_induk', 'kode_unit', 'nama_unit']),
             'programs' => Program::query()
                 ->orderBy('nama_program')
                 ->orderBy('id')

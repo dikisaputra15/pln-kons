@@ -2,18 +2,27 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Item;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SaveStokmaterialRequest extends FormRequest
 {
-    /** @return array<string, list<string>> */
+    /** @return array<string, list<string|Closure>> */
     public function rules(): array
     {
         $optionalText = ['nullable', 'string', 'max:255'];
 
         return [
             'id_satuan' => ['bail', 'required', 'integer', 'exists:satuans,id'],
-            'nama_material' => ['required', 'string', 'max:255'],
+            'nama_material' => [
+                'bail', 'required', 'string', 'max:255',
+                function (string $attribute, string $value, Closure $fail): void {
+                    if (! Item::materialItems()->where('uraian_item', $value)->exists()) {
+                        $fail('Pilih Nama Material dari Item berjenis Material.');
+                    }
+                },
+            ],
             'stok_sap' => $optionalText,
             'stok_fisik' => $optionalText,
             'kebutuhan_jangka_panjang' => $optionalText,

@@ -16,6 +16,7 @@
                         <th scope="col">Username</th>
                         <th scope="col">NIP</th>
                         <th scope="col">Email</th>
+                        <th scope="col">Unit Induk</th>
                         <th scope="col">Unit</th>
                         <th scope="col">Roles</th>
                         <th scope="col" class="text-right">Aksi</th>
@@ -28,6 +29,7 @@
                             <td>{{ $user->username ?? '—' }}</td>
                             <td>{{ $user->nip ?? '—' }}</td>
                             <td>{{ $user->email }}</td>
+                            <td>{{ $user->unitInduk?->nama_unit_induk ?? '—' }}</td>
                             <td>{{ $user->unit?->nama_unit ?? '—' }}</td>
                             <td>{{ $user->roles->pluck('name')->sort()->join(', ') ?: '—' }}</td>
                             <td class="text-right text-nowrap">
@@ -47,7 +49,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted">Belum ada data User.</td>
+                            <td colspan="8" class="text-center text-muted">Belum ada data User.</td>
                         </tr>
                     @endforelse
                 </tbody>

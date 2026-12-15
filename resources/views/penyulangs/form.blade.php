@@ -18,6 +18,24 @@
                     @endif
 
                     <div class="form-group">
+                        <label for="id_gi">Nama GI</label>
+                        <select id="id_gi" name="id_gi"
+                            @class(['form-control', 'is-invalid' => $errors->has('id_gi')])
+                            @error('id_gi') aria-invalid="true" aria-describedby="id_gi-error" @enderror
+                            required>
+                            <option value="">Pilih Nama GI</option>
+                            @foreach ($gis as $gi)
+                                <option value="{{ $gi->id }}" @selected(old('id_gi', $penyulang?->trafogi?->id_gi) == $gi->id)>
+                                    {{ $gi->nama_gi }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('id_gi')
+                            <div id="id_gi-error" class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="form-group">
                         <label for="id_trafo_gi">Trafo GI</label>
                         <select id="id_trafo_gi" name="id_trafo_gi"
                             @class(['form-control', 'is-invalid' => $errors->has('id_trafo_gi')])
@@ -25,7 +43,7 @@
                             required>
                             <option value="">Pilih Trafo GI</option>
                             @foreach ($trafogis as $trafogi)
-                                <option value="{{ $trafogi->id }}" @selected(old('id_trafo_gi', $penyulang?->id_trafo_gi) == $trafogi->id)>
+                                <option data-gi="{{ $trafogi->id_gi }}" value="{{ $trafogi->id }}" @selected(old('id_trafo_gi', $penyulang?->id_trafo_gi) == $trafogi->id)>
                                     {{ $trafogi->nama_trafo_gi }}
                                 </option>
                             @endforeach
@@ -75,4 +93,21 @@
             </x-stisla.card>
         </div>
     </div>
+    <script>
+        const giSelect = document.getElementById('id_gi');
+        const trafoSelect = document.getElementById('id_trafo_gi');
+        const [placeholder, ...trafos] = trafoSelect.options;
+
+        function filterTrafos() {
+            const selectedTrafo = trafoSelect.value;
+            const matches = trafos.filter(option => option.dataset.gi === giSelect.value);
+            trafoSelect.replaceChildren(placeholder, ...matches);
+            trafoSelect.value = matches.some(option => option.value === selectedTrafo) ? selectedTrafo : '';
+            trafoSelect.disabled = !giSelect.value;
+            placeholder.textContent = giSelect.value ? 'Pilih Trafo GI' : 'Pilih GI terlebih dahulu';
+        }
+
+        giSelect.addEventListener('change', filterTrafos);
+        filterTrafos();
+    </script>
 </x-stisla.dashboard.layout>

@@ -13,9 +13,11 @@
                 <thead>
                     <tr>
                         <th scope="col">Uraian Kontrak</th>
+                        <th scope="col">Jenis Kontrak</th>
                         <th scope="col">Nama KHS</th>
                         <th scope="col">Nama Pelaksana</th>
-                        <th scope="col">Jenis Kontrak</th>
+                        <th scope="col">Program</th>
+                        <th scope="col">PRK</th>
                         <th scope="col">Nilai Kontrak</th>
                         <th scope="col" class="text-right">Aksi</th>
                     </tr>
@@ -24,10 +26,12 @@
                     @forelse ($kontraks as $kontrak)
                         <tr>
                             <th scope="row">{{ $kontrak->uraian_kontrak }}</th>
-                            <td>{{ $kontrak->khs->nama_khs }}</td>
-                            <td>{{ $kontrak->khs->pelaksana->nama_pelaksana }}</td>
                             <td>{{ $kontrak->jenis_kontrak }}</td>
-                            <td>{{ $kontrak->nilai_kontrak }}</td>
+                            <td>{{ $kontrak->khs?->nama_khs ?? '—' }}</td>
+                            <td>{{ $kontrak->khs?->pelaksana?->nama_pelaksana ?? '—' }}</td>
+                            <td>{{ $kontrak->program?->nama_program ?? '—' }}</td>
+                            <td>{{ $kontrak->prk?->nama_prk ?? '—' }}</td>
+                            <td>{{ $kontrak->total_kontrak ?? 0 }}</td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('kontraks.edit', $kontrak) }}" class="btn btn-outline-primary btn-sm"
                                     aria-label="Ubah Kontrak {{ $kontrak->uraian_kontrak }}">Ubah</a>
@@ -43,7 +47,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted">Belum ada data Kontrak.</td>
+                            <td colspan="8" class="text-center text-muted">Belum ada data Kontrak.</td>
                         </tr>
                     @endforelse
                 </tbody>

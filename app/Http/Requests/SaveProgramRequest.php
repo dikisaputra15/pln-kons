@@ -3,16 +3,23 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 
 class SaveProgramRequest extends FormRequest
 {
-    /** @return array<string, list<string>> */
+    protected function prepareForValidation(): void
+    {
+        $this->mergeIfMissing(['id_unit' => null]);
+    }
+
+    /** @return array<string, list<string|Exists>> */
     public function rules(): array
     {
         return [
-            'id_unit' => ['bail', 'required', 'integer', 'exists:units,id'],
             'nama_program' => ['bail', 'required', 'string', 'max:255'],
-            'pagu' => ['bail', 'required', 'numeric', 'min:0', 'max:1.7976931348623157e308'],
+            'id_unit_induk' => ['bail', 'required', 'integer', 'exists:uids,id'],
+            'id_unit' => ['bail', 'nullable', 'integer', Rule::exists('units', 'id')->where('id_unit_induk', $this->integer('id_unit_induk'))],
         ];
     }
 
@@ -22,12 +29,10 @@ class SaveProgramRequest extends FormRequest
         return [
             'required' => ':Attribute wajib diisi.',
             'string' => ':Attribute harus berupa teks.',
-            'numeric' => ':Attribute harus berupa angka.',
-            'min.numeric' => ':Attribute minimal :min.',
-            'max.numeric' => ':Attribute melebihi batas yang dapat disimpan.',
+            'id_unit_induk.exists' => 'UID tidak ditemukan.',
+            'id_unit.exists' => 'Unit tidak tersedia untuk UID yang dipilih.',
+            'integer' => 'Pilihan :attribute tidak valid.',
             'max.string' => ':Attribute maksimal :max karakter.',
-            'id_unit.integer' => 'Pilihan Unit tidak valid.',
-            'id_unit.exists' => 'Unit yang dipilih tidak ditemukan.',
         ];
     }
 
@@ -35,9 +40,9 @@ class SaveProgramRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'id_unit' => 'Unit',
             'nama_program' => 'Nama Program',
-            'pagu' => 'Pagu',
+            'id_unit_induk' => 'UID',
+            'id_unit' => 'Unit',
         ];
     }
 }

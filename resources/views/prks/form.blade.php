@@ -17,6 +17,8 @@
                         </div>
                     @endif
 
+                    <x-stisla.uid-unit-select :uids="$uids" :units="$units" :record="$prk" />
+
                     <div class="form-group">
                         <label for="id_program">Program</label>
                         <select id="id_program" name="id_program"
@@ -38,8 +40,17 @@
                     <x-stisla.form-input name="nama_prk" label="Nama PRK" type="text"
                         :value="old('nama_prk', $prk?->nama_prk)" maxlength="255" required />
 
-                    <x-stisla.form-input name="pagu" label="Pagu" type="number"
-                        :value="old('pagu', $prk?->pagu)" min="0" step="any" required />
+                    <dl class="row">
+                        @foreach (['Pagu' => 'pagu_prk', 'Terkontrak' => 'terkontrak', 'Realisasi' => 'realisasi'] as $label => $field)
+                            <dt class="col-5">{{ $label }}</dt>
+                            <dd class="col-7">Rp {{ number_format($prk?->{$field} ?? 0, 2, ',', '.') }}</dd>
+                            @if ($field !== 'pagu_prk')
+                                @php($percent = $prk?->persentase($prk?->{$field} ?? 0))
+                                <dt class="col-5">% {{ $label }}</dt>
+                                <dd class="col-7">{{ $percent === null ? '—' : number_format($percent, 2, ',', '.').'%' }}</dd>
+                            @endif
+                        @endforeach
+                    </dl>
 
                     <a href="{{ route('prks.index') }}" class="btn btn-light">Batal</a>
                     <button type="submit" class="btn btn-primary" @disabled($programs->isEmpty())>

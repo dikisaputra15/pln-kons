@@ -33,6 +33,7 @@ class PenyulangControllerTest extends TestCase
         ]);
 
         $data = [
+            'id_gi' => $gi->id,
             'id_trafo_gi' => $trafogi->id,
             'nama_penyulang' => 'Penyulang 1',
             'jenis_penyulang' => 'SKTM',
@@ -45,8 +46,12 @@ class PenyulangControllerTest extends TestCase
         ];
 
         $this->get(route('home'))->assertOk()->assertSee(route('penyulangs.index'));
-        $this->get(route('penyulangs.create'))->assertOk()->assertSeeText('Trafo 1')
+        $this->get(route('penyulangs.create'))->assertOk()->assertSeeTextInOrder(['Nama GI', 'GI Cikokol', 'Pilih Trafo GI', 'Trafo 1'])
             ->assertSeeTextInOrder(['Pilih Jenis Penyulang', 'SUTM', 'SKTM', 'SKUTM', 'Campuran']);
+        $otherGi = $unit->gi()->create(['nama_gi' => 'GI Banten']);
+        $this->post(route('penyulangs.store'), [...$data, 'id_gi' => $otherGi->id])
+            ->assertSessionHasErrors('id_trafo_gi');
+
         $this->post(route('penyulangs.store'), $data)->assertRedirectToRoute('penyulangs.index');
 
         $penyulang = $trafogi->penyulang()->sole();
@@ -91,7 +96,7 @@ class PenyulangControllerTest extends TestCase
             'beban_tertinggi_ampere' => -1,
             'beban_rata_ampere' => 'abc',
         ])->assertSessionHasErrors([
-            'id_trafo_gi', 'nama_penyulang', 'jenis_penyulang' => 'Pilih jenis penyulang yang tersedia.', 'kapasitas_ampere', 'beban_tertinggi_ampere', 'beban_rata_ampere',
+            'id_gi', 'id_trafo_gi', 'nama_penyulang', 'jenis_penyulang' => 'Pilih jenis penyulang yang tersedia.', 'kapasitas_ampere', 'beban_tertinggi_ampere', 'beban_rata_ampere',
         ]);
 
         $this->assertDatabaseEmpty(Penyulang::class);

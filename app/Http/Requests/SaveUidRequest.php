@@ -45,12 +45,12 @@ class SaveUidRequest extends FormRequest
         return [
             'kode_unit_induk' => 'Kode unit induk',
             'nama_unit_induk' => 'Nama unit induk',
-            'bpp_kit' => 'BPP KIT',
-            'bpp_tt' => 'BPP TT',
-            'bpp_tr' => 'BPP TR',
-            'bpp_tr_plus_margin' => 'BPP TR + Margin',
-            'susut' => 'Susut',
-            'oem' => 'OEM',
+            'bpp_kit' => 'BPP KIT (Rp.)',
+            'bpp_tt' => 'BPP TT (Rp.)',
+            'bpp_tr' => 'BPP TR (Rp.)',
+            'bpp_tr_plus_margin' => 'BPP TR + Margin (Rp.)',
+            'susut' => 'Susut (%)',
+            'oem' => 'OEM (%)',
         ];
     }
 }

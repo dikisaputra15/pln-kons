@@ -24,8 +24,8 @@
                         <tr>
                             <th scope="row">{{ $khs->nama_khs }}</th>
                             <td>{{ $khs->pelaksana->nama_pelaksana }}</td>
-                            <td>{{ $khs->pagu_khs }}</td>
-                            <td>{{ $khs->total_nilai_kontrak }}</td>
+                            <td>Rp {{ number_format($khs->pagu_khs, 2, ',', '.') }}</td>
+                            <td>Rp {{ number_format($khs->totalNilaiKontrak(), 2, ',', '.') }}</td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('khs.edit', $khs) }}" class="btn btn-outline-primary btn-sm"
                                     aria-label="Ubah KHS {{ $khs->nama_khs }}">Ubah</a>

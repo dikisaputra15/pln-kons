@@ -11,25 +11,94 @@
                         @method('PUT')
                     @endif
 
-                    <x-stisla.form-input name="id_pelanggan" label="ID Pelanggan" type="text"
-                        :value="old('id_pelanggan', $dayapelanggan?->id_pelanggan)" maxlength="255" required />
+                    @if ($listrabs->isEmpty() || $dayas->isEmpty())
+                        <div class="alert alert-info">Lengkapi data List RAB dan Daya terlebih dahulu.</div>
+                    @endif
 
-                    <x-stisla.form-input name="tarif_awal" label="Tarif Awal" type="text"
-                        :value="old('tarif_awal', $dayapelanggan?->tarif_awal)" maxlength="255" required />
+                    <div class="form-group">
+                        <label for="id_list_rab">ID Pelanggan</label>
+                        <select id="id_list_rab" name="id_list_rab" required
+                            @class(['form-control', 'is-invalid' => $errors->has('id_list_rab')])>
+                            <option value="">Pilih ID Pelanggan</option>
+                            @foreach ($listrabs as $list)
+                                <option value="{{ $list->id }}" @selected(old('id_list_rab', $dayapelanggan?->id_list_rab) == $list->id)
+                                    data-uraian="{{ $list->nama_pelanggan }}">
+                                    {{ $list->id_pelanggan }} — {{ $list->nama_pelanggan }} (WO {{ $list->no_wo }}, #{{ $list->id }})
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('id_list_rab')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="form-group">
+                        <label for="uraian">Uraian</label>
+                        <input id="uraian" class="form-control" readonly placeholder="Pilih ID Pelanggan">
+                    </div>
 
-                    <x-stisla.form-input name="daya_awal" label="Daya Awal (VA)" type="number"
-                        :value="old('daya_awal', $dayapelanggan?->daya_awal)" min="0" step="any" required />
-
-                    <x-stisla.form-input name="tarif_akhir" label="Tarif Akhir" type="text"
-                        :value="old('tarif_akhir', $dayapelanggan?->tarif_akhir)" maxlength="255" required />
-
-                    <x-stisla.form-input name="daya_akhir" label="Daya Akhir (VA)" type="number"
-                        :value="old('daya_akhir', $dayapelanggan?->daya_akhir)" min="0" step="any" required />
+                    @foreach (['awal' => 'Awal', 'akhir' => 'Akhir'] as $stage => $label)
+                        @php($tarif = 'tarif_'.$stage)
+                        @php($daya = 'daya_'.$stage)
+                        <div class="form-group">
+                            <label for="{{ $tarif }}">Tarif {{ $label }}</label>
+                            <select id="{{ $tarif }}" name="{{ $tarif }}" required
+                                @class(['form-control', 'is-invalid' => $errors->has($tarif)])>
+                                <option value="">Pilih Tarif {{ $label }}</option>
+                                @foreach ($dayas->keys() as $name)
+                                    <option value="{{ $name }}" @selected(old($tarif, $dayapelanggan?->{$tarif}) === (string) $name)>{{ $name }}</option>
+                                @endforeach
+                            </select>
+                            @error($tarif)
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ $daya }}">Daya {{ $label }} (VA)</label>
+                            <select id="{{ $daya }}" name="{{ $daya }}" required
+                                @class(['form-control', 'is-invalid' => $errors->has($daya)])>
+                                <option value="">Pilih Daya {{ $label }}</option>
+                                @foreach ($dayas as $name => $options)
+                                    @foreach ($options->pluck('daya')->unique() as $value)
+                                        <option value="{{ $value }}" data-tarif="{{ $name }}"
+                                            @selected(old($tarif, $dayapelanggan?->{$tarif}) === (string) $name && old($daya, $dayapelanggan?->{$daya}) == $value)>
+                                            {{ number_format($value, 0, ',', '.') }} VA
+                                        </option>
+                                    @endforeach
+                                @endforeach
+                            </select>
+                            @error($daya)
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    @endforeach
 
                     <a href="{{ route('dayapelanggans.index') }}" class="btn btn-light">Batal</a>
-                    <button type="submit" class="btn btn-primary">{{ $dayapelanggan ? 'Simpan Perubahan' : 'Simpan Daya Pelanggan' }}</button>
+                    <button type="submit" class="btn btn-primary" @disabled($listrabs->isEmpty() || $dayas->isEmpty())>{{ $dayapelanggan ? 'Simpan Perubahan' : 'Simpan Daya Pelanggan' }}</button>
                 </form>
             </x-stisla.card>
         </div>
     </div>
+    <script>
+        const listRab = document.getElementById('id_list_rab');
+        function updateUraian() {
+            document.getElementById('uraian').value = listRab.selectedOptions[0]?.dataset.uraian ?? '';
+        }
+        listRab.addEventListener('change', updateUraian);
+        updateUraian();
+
+        for (const stage of ['awal', 'akhir']) {
+            const tarif = document.getElementById('tarif_' + stage);
+            const daya = document.getElementById('daya_' + stage);
+            const [placeholder, ...options] = daya.options;
+            function filterDaya() {
+                const selected = daya.value;
+                const matches = options.filter(option => option.dataset.tarif === tarif.value);
+                daya.replaceChildren(placeholder, ...matches);
+                daya.value = matches.some(option => option.value === selected) ? selected : '';
+                daya.disabled = !tarif.value;
+            }
+            tarif.addEventListener('change', filterDaya);
+            filterDaya();
+        }
+    </script>
 </x-stisla.dashboard.layout>

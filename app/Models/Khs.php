@@ -14,8 +14,25 @@ class Khs extends Model
         'id_pelaksana',
         'nama_khs',
         'pagu_khs',
-        'total_nilai_kontrak',
     ];
+
+    protected $attributes = ['total_nilai_kontrak' => 0];
+
+    public function kontrakDenganNilai(): HasMany
+    {
+        return $this->kontrak()
+            ->select(['id', 'id_khs', 'nilai_kontrak'])
+            ->where('jenis_kontrak', 'KHS')
+            ->withExists('listRab')
+            ->withSum('rincianKontrak as total_kontrak', 'jumlah_harga');
+    }
+
+    public function totalNilaiKontrak(): float
+    {
+        return $this->kontrakDenganNilai->sum(
+            fn (Kontrak $kontrak): float => $kontrak->list_rab_exists ? ($kontrak->total_kontrak ?? 0) : $kontrak->nilai_kontrak
+        );
+    }
 
     public function pelaksana(): BelongsTo
     {

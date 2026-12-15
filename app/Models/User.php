@@ -21,6 +21,20 @@ class User extends Authenticatable
 
     public const string ADMIN_ROLE = 'admin';
 
+    protected static function booted(): void
+    {
+        static::saving(function (User $user): void {
+            if ($user->isDirty('id_unit')) {
+                $user->id_unit_induk = Unit::query()->whereKey($user->id_unit)->value('id_unit_induk');
+            }
+        });
+    }
+
+    public function unitInduk(): BelongsTo
+    {
+        return $this->belongsTo(Uid::class, 'id_unit_induk');
+    }
+
     public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class, 'id_unit');

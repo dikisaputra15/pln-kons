@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveStokmaterialRequest;
+use App\Models\Item;
 use App\Models\Satuan;
 use App\Models\Stokmaterial;
 use Illuminate\Http\RedirectResponse;
@@ -56,6 +57,7 @@ class StokmaterialController extends Controller
     {
         return view('stokmaterials.form', [
             'stokmaterial' => $stokmaterial,
+            'materialNames' => Item::materialItems()->distinct()->orderBy('uraian_item')->pluck('uraian_item'),
             'satuans' => Satuan::query()
                 ->orderBy('nama_satuan')
                 ->orderBy('id')

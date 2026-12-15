@@ -36,7 +36,11 @@ class SaveUserRequest extends FormRequest
         }
 
         return [
-            'id_unit' => ['bail', 'required', 'integer', 'exists:units,id'],
+            'id_unit_induk' => ['bail', 'required', 'integer', 'exists:uids,id'],
+            'id_unit' => [
+                'bail', 'required', 'integer',
+                Rule::exists('units', 'id')->where('id_unit_induk', $this->integer('id_unit_induk')),
+            ],
             'username' => ['bail', 'required', 'string', 'max:255', $username],
             'nip' => ['required', 'string', 'max:255'],
             'name' => ['required', 'string', 'max:255'],
@@ -75,8 +79,10 @@ class SaveUserRequest extends FormRequest
             'email.email' => 'Alamat email tidak valid.',
             'username.unique' => 'Username sudah digunakan.',
             'email.unique' => 'Email sudah digunakan.',
+            'id_unit_induk.integer' => 'Pilihan Unit Induk tidak valid.',
+            'id_unit_induk.exists' => 'Unit Induk yang dipilih tidak ditemukan.',
             'id_unit.integer' => 'Pilihan Unit tidak valid.',
-            'id_unit.exists' => 'Unit yang dipilih tidak ditemukan.',
+            'id_unit.exists' => 'Unit tidak tersedia untuk Unit Induk yang dipilih.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'roles.*.exists' => 'Role yang dipilih tidak tersedia.',
         ];
@@ -86,6 +92,7 @@ class SaveUserRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'id_unit_induk' => 'Unit Induk',
             'id_unit' => 'Unit',
             'name' => 'Nama',
             'password' => 'Kata sandi',

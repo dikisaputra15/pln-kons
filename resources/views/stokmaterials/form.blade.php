@@ -35,8 +35,26 @@
                         @enderror
                     </div>
 
-                    <x-stisla.form-input name="nama_material" label="Nama Material" type="text"
-                        :value="old('nama_material', $stokmaterial?->nama_material)" maxlength="255" required />
+                    <div class="form-group">
+                        <label for="nama_material">Nama Material</label>
+                        <select id="nama_material" name="nama_material"
+                            @class(['form-control', 'is-invalid' => $errors->has('nama_material')])
+                            @error('nama_material') aria-invalid="true" aria-describedby="nama_material-error" @enderror
+                            required>
+                            <option value="">Pilih Nama Material</option>
+                            @foreach ($materialNames as $name)
+                                <option value="{{ $name }}" @selected(old('nama_material', $stokmaterial?->nama_material) === $name)>
+                                    {{ $name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('nama_material')
+                            <div id="nama_material-error" class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        @if ($materialNames->isEmpty())
+                            <small class="form-text">Tambahkan <a href="{{ route('items.create') }}">Item</a> berjenis Material terlebih dahulu.</small>
+                        @endif
+                    </div>
 
                     <x-stisla.form-input name="stok_sap" label="Stok SAP" type="text"
                         :value="old('stok_sap', $stokmaterial?->stok_sap)" maxlength="255" />
@@ -51,7 +69,7 @@
                         :value="old('kebutuhan_jangka_pendek', $stokmaterial?->kebutuhan_jangka_pendek)" maxlength="255" />
 
                     <a href="{{ route('stokmaterials.index') }}" class="btn btn-light">Batal</a>
-                    <button type="submit" class="btn btn-primary" @disabled($satuans->isEmpty())>
+                    <button type="submit" class="btn btn-primary" @disabled($satuans->isEmpty() || $materialNames->isEmpty())>
                         {{ $stokmaterial ? 'Simpan Perubahan' : 'Simpan Stok Material' }}
                     </button>
                 </form>

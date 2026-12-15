@@ -6,6 +6,7 @@ use App\Http\Requests\SaveUnitRequest;
 use App\Models\Uid;
 use App\Models\Unit;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class UnitController extends Controller
@@ -36,14 +37,14 @@ class UnitController extends Controller
 
     public function update(SaveUnitRequest $request, Unit $unit): RedirectResponse
     {
-        $unit->update($request->validated());
+        DB::transaction(fn (): bool => $unit->update($request->validated()));
 
         return redirect()->route('units.index')->with('status', 'Unit berhasil diperbarui.');
     }
 
     public function destroy(Unit $unit): RedirectResponse
     {
-        $unit->delete();
+        DB::transaction(fn (): ?bool => $unit->delete());
 
         return redirect()->route('units.index')->with('status', 'Unit berhasil dihapus.');
     }

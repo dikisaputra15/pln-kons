@@ -35,6 +35,7 @@ class UserRoleManagementTest extends TestCase
         $operator = Role::create(['name' => 'operator', 'guard_name' => 'web']);
         $reviewer = Role::create(['name' => 'reviewer', 'guard_name' => 'web']);
         $data = [
+            'id_unit_induk' => $unit->id_unit_induk,
             'id_unit' => $unit->id,
             'username' => 'budi01',
             'nip' => '00123',
@@ -46,7 +47,7 @@ class UserRoleManagementTest extends TestCase
         ];
 
         $this->get(route('home'))->assertOk()->assertSee(route('users.index'))->assertSee(route('roles.index'));
-        $this->get(route('users.create'))->assertOk()->assertSeeText('Unit Cikokol')->assertSeeText('operator');
+        $this->get(route('users.create'))->assertOk()->assertSeeTextInOrder(['Pilih Unit Induk', 'Unit Induk Jakarta', 'Pilih Unit'])->assertSeeText('Unit Cikokol')->assertSeeText('operator');
         $this->post(route('users.store'), $data)->assertRedirectToRoute('users.index');
 
         $user = User::query()->where('email', 'budi@example.com')->sole();
@@ -54,7 +55,7 @@ class UserRoleManagementTest extends TestCase
         $this->assertTrue(Hash::check($data['password'], $user->password));
         $this->assertEqualsCanonicalizing(['operator', 'reviewer'], $user->getRoleNames()->all());
 
-        $this->get(route('users.index'))->assertOk()->assertSeeTextInOrder(['Budi', 'budi01', '00123', 'Unit Cikokol', 'operator, reviewer']);
+        $this->get(route('users.index'))->assertOk()->assertSeeTextInOrder(['Budi', 'budi01', '00123', 'Unit Induk Jakarta', 'Unit Cikokol', 'operator, reviewer']);
         $this->get(route('users.edit', $user))->assertOk()->assertSee('value="'.$operator->id.'" checked', false);
 
         $this->put(route('users.update', $user), [
@@ -81,22 +82,33 @@ class UserRoleManagementTest extends TestCase
             'password' => 'rencana-aman-23',
             'password_confirmation' => 'berbeda',
             'roles' => [$otherGuardRole->id],
-        ])->assertSessionHasErrors(['id_unit', 'username', 'nip', 'name', 'email', 'password', 'roles.0']);
+        ])->assertSessionHasErrors(['id_unit_induk', 'id_unit', 'username', 'nip', 'name', 'email', 'password', 'roles.0']);
 
         $data = [
+            'id_unit_induk' => $unit->id_unit_induk,
             'id_unit' => $unit->id,
             'name' => $admin->name,
             'username' => 'admin01',
             'nip' => '001',
             'email' => $admin->email,
         ];
+        $parent = Uid::query()->create(['kode_unit_induk' => '002', 'nama_unit_induk' => 'Unit Induk Banten']);
+        $this->put(route('users.update', $admin), [
+            ...$data, 'id_unit_induk' => $parent->id, 'roles' => $admin->roles->modelKeys(),
+        ])->assertSessionHasErrors('id_unit');
+
         $this->put(route('users.update', $admin), $data)->assertSessionHasErrors('roles');
         $this->put(route('users.update', $admin), [
             ...$data, 'roles' => $admin->roles->modelKeys(),
         ])->assertRedirectToRoute('users.index');
         $this->delete(route('users.destroy', $admin))->assertForbidden();
 
+        $this->assertEquals($unit->id_unit_induk, $admin->refresh()->id_unit_induk);
+        $unit->update(['id_unit_induk' => $parent->id]);
+        $this->assertEquals($parent->id, $admin->refresh()->id_unit_induk);
+
         $unit->delete();
+        $this->assertNull($admin->refresh()->id_unit_induk);
         $this->assertNull($admin->refresh()->id_unit);
         $this->assertTrue($admin->hasRole(User::ADMIN_ROLE));
     }

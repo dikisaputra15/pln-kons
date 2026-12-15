@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveUserRequest;
+use App\Models\Uid;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +17,7 @@ class UserController extends Controller
     public function index(): View
     {
         return view('users.index', [
-            'users' => User::query()->with(['unit:id,kode_unit,nama_unit', 'roles'])->orderBy('name')->orderBy('id')->paginate(15),
+            'users' => User::query()->with(['unitInduk:id,nama_unit_induk', 'unit:id,nama_unit', 'roles'])->orderBy('name')->orderBy('id')->paginate(15),
         ]);
     }
 
@@ -28,7 +29,7 @@ class UserController extends Controller
     public function store(SaveUserRequest $request): RedirectResponse
     {
         DB::transaction(function () use ($request): void {
-            $user = User::query()->create($request->safe()->except('roles'));
+            $user = User::query()->create($request->safe()->except(['roles', 'id_unit_induk']));
             $this->syncRoles($user, $request->validated('roles', []));
         });
 
@@ -42,7 +43,7 @@ class UserController extends Controller
 
     public function update(SaveUserRequest $request, User $user): RedirectResponse
     {
-        $data = $request->safe()->except('roles');
+        $data = $request->safe()->except(['roles', 'id_unit_induk']);
 
         if (! $request->filled('password')) {
             unset($data['password']);
@@ -81,7 +82,8 @@ class UserController extends Controller
     {
         return view('users.form', [
             'user' => $user,
-            'units' => Unit::query()->orderBy('nama_unit')->orderBy('id')->get(['id', 'kode_unit', 'nama_unit']),
+            'uids' => Uid::query()->whereHas('unit')->orderBy('nama_unit_induk')->get(['id', 'kode_unit_induk', 'nama_unit_induk']),
+            'units' => Unit::query()->orderBy('nama_unit')->orderBy('id')->get(['id', 'id_unit_induk', 'kode_unit', 'nama_unit']),
             'roles' => Role::query()->where('guard_name', 'web')->orderBy('name')->get(),
         ]);
     }

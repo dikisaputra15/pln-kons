@@ -27,6 +27,55 @@ class RabControllerTest extends TestCase
         $this->post(route('rabs.store'))->assertRedirectToRoute('login');
     }
 
+    public function test_prk_totals_use_approved_budget_contracts_and_work_orders(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $data = $this->rabData();
+        $list = Listrab::query()->findOrFail($data['id_list_rab']);
+        Rab::query()->create([...$data, 'jumlah_harga' => 250]);
+        $this->get(route('prks.index'))->assertOk()->assertSeeTextInOrder(['Rp 250,00', '—']);
+
+        foreach ([
+            ['Usulan Anggaran', 'Disetujui', 1000],
+            ['Usulan Anggaran', 'Belum Disetujui', 5000],
+            ['Kontrak / KR', 'Disetujui', 400],
+            ['Kontrak', 'Disetujui', 100],
+        ] as $index => [$jenis, $status, $harga]) {
+            $other = $list->replicate();
+            $other->fill(['jenis' => $jenis, 'status_anggaran' => $status, 'no_wo' => 'PRK-'.$index])->save();
+            Rab::query()->create([...$data, 'id_list_rab' => $other->id, 'jumlah_harga' => $harga]);
+        }
+
+        $totals = ['Rp 1.000,00', 'Rp 500,00', '50,00%', 'Rp 250,00', '25,00%'];
+        $this->get(route('prks.index'))->assertOk()->assertSeeTextInOrder($totals);
+        $this->get(route('prks.edit', $data['id_prk']))->assertOk()->assertSeeTextInOrder($totals);
+
+        $program = $list->program;
+        $secondPrk = $program->prk()->create(['nama_prk' => 'PRK B']);
+        $budget = Listrab::query()->where('jenis', 'Usulan Anggaran')->where('status_anggaran', 'Disetujui')->sole();
+        Rab::query()->create([...$data, 'id_prk' => $secondPrk->id, 'id_list_rab' => $budget->id, 'jumlah_harga' => 3000]);
+        Rab::query()->create([...$data, 'id_prk' => $secondPrk->id, 'jumlah_harga' => 750]);
+        $programTotals = ['Rp 4.000,00', 'Rp 500,00', '12,50%', 'Rp 1.000,00', '25,00%'];
+        $this->get(route('programs.index'))->assertOk()->assertSeeTextInOrder($programTotals);
+        $this->get(route('programs.edit', $program))->assertOk()->assertSeeTextInOrder($programTotals);
+    }
+
+    public function test_contract_total_only_counts_contract_list_details(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $data = $this->rabData();
+        Rab::query()->create($data);
+        Rab::query()->create([...$data, 'jumlah_harga' => 100]);
+        $list = Listrab::query()->findOrFail($data['id_list_rab']);
+        $this->get(route('kontraks.index'))->assertOk()->assertDontSeeText('2600.75');
+
+        $this->get(route('khs.index'))->assertOk()->assertDontSeeText('Rp 2.600,75');
+        $list->update(['jenis' => 'Kontrak / KR']);
+        $this->get(route('khs.index'))->assertOk()->assertSeeText('Rp 2.600,75');
+        $this->get(route('kontraks.index'))->assertOk()->assertSeeText('2600.75');
+        $this->get(route('kontraks.edit', $data['id_kontrak']))->assertOk()->assertSee('value="2600.75"', false);
+    }
+
     public function test_signed_in_users_can_manage_rab_and_view_related_data(): void
     {
         $this->actingAs(User::factory()->create());

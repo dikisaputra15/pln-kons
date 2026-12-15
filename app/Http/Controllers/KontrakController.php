@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SaveKontrakRequest;
 use App\Models\Khs;
 use App\Models\Kontrak;
+use App\Models\Prk;
+use App\Models\Program;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -14,7 +16,8 @@ class KontrakController extends Controller
     {
         return view('kontraks.index', [
             'kontraks' => Kontrak::query()
-                ->with(['khs:id,id_pelaksana,nama_khs', 'khs.pelaksana:id,nama_pelaksana'])
+                ->with(['khs:id,id_pelaksana,nama_khs', 'khs.pelaksana:id,nama_pelaksana', 'program:id,nama_program', 'prk:id,nama_prk'])
+                ->withSum('rincianKontrak as total_kontrak', 'jumlah_harga')
                 ->orderBy('uraian_kontrak')
                 ->orderBy('id')
                 ->paginate(15),
@@ -35,6 +38,8 @@ class KontrakController extends Controller
 
     public function edit(Kontrak $kontrak): View
     {
+        $kontrak->loadSum('rincianKontrak as total_kontrak', 'jumlah_harga');
+
         return $this->form($kontrak);
     }
 
@@ -57,6 +62,8 @@ class KontrakController extends Controller
         return view('kontraks.form', [
             'kontrak' => $kontrak,
             'jenisKontrak' => Kontrak::JENIS_KONTRAK,
+            'programs' => Program::query()->orderBy('nama_program')->get(['id', 'nama_program']),
+            'prks' => Prk::query()->orderBy('nama_prk')->get(['id', 'id_program', 'nama_prk']),
             'daftarKhs' => Khs::query()
                 ->orderBy('nama_khs')
                 ->orderBy('id')

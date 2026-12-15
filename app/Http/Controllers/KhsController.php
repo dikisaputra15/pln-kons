@@ -14,7 +14,7 @@ class KhsController extends Controller
     {
         return view('khs.index', [
             'daftarKhs' => Khs::query()
-                ->with('pelaksana:id,nama_pelaksana')
+                ->with(['pelaksana:id,nama_pelaksana', 'kontrakDenganNilai'])
                 ->orderBy('nama_khs')
                 ->orderBy('id')
                 ->paginate(15),
@@ -35,7 +35,7 @@ class KhsController extends Controller
 
     public function edit(Khs $khs): View
     {
-        return $this->form($khs);
+        return $this->form($khs->load('kontrakDenganNilai'));
     }
 
     public function update(SaveKhsRequest $request, Khs $khs): RedirectResponse

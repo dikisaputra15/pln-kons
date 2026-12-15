@@ -14,6 +14,19 @@ class Unit extends Model
         'nama_unit',
     ];
 
+    protected static function booted(): void
+    {
+        static::updated(function (Unit $unit): void {
+            if ($unit->wasChanged('id_unit_induk')) {
+                User::query()->where('id_unit', $unit->id)->update(['id_unit_induk' => $unit->id_unit_induk]);
+            }
+        });
+
+        static::deleting(function (Unit $unit): void {
+            User::query()->where('id_unit', $unit->id)->update(['id_unit_induk' => null]);
+        });
+    }
+
     public function unitInduk(): BelongsTo
     {
         return $this->belongsTo(Uid::class, 'id_unit_induk');

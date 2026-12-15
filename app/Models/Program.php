@@ -11,8 +11,30 @@ class Program extends Model
     protected $fillable = [
         'id_unit',
         'nama_program',
-        'pagu',
+        'id_unit_induk',
     ];
+
+    protected $attributes = ['pagu' => 0];
+
+    public function unitInduk(): BelongsTo
+    {
+        return $this->belongsTo(Uid::class, 'id_unit_induk');
+    }
+
+    public function prkDenganNilai(): HasMany
+    {
+        return $this->prk()->select(['id', 'id_program'])->withSum(Prk::TOTALS, 'jumlah_harga');
+    }
+
+    /** @return array{pagu: float, terkontrak: float, realisasi: float} */
+    public function ringkasanAnggaran(): array
+    {
+        return [
+            'pagu' => (float) $this->prkDenganNilai->sum('pagu_prk'),
+            'terkontrak' => (float) $this->prkDenganNilai->sum('terkontrak'),
+            'realisasi' => (float) $this->prkDenganNilai->sum('realisasi'),
+        ];
+    }
 
     public function unit(): BelongsTo
     {

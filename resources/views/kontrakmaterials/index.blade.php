@@ -13,12 +13,12 @@
                 <thead>
                     <tr>
                         <th scope="col">Nama Material</th>
-                        <th scope="col">Pelaksana</th>
+                        <th scope="col">Penyedia</th>
                         <th scope="col">Satuan</th>
                         <th scope="col">Volume</th>
                         <th scope="col">Tanggal Aktif</th>
                         <th scope="col">Tanggal Berakhir</th>
-                        <th scope="col">Tanggal Terkirim</th>
+                        <th scope="col">Tanggal Pengiriman</th>
                         <th scope="col" class="text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -27,11 +27,11 @@
                         <tr>
                             <th scope="row">{{ $kontrakmaterial->stokMaterial->nama_material }}</th>
                             <td>{{ $kontrakmaterial->pelaksana->nama_pelaksana }}</td>
-                            <td>{{ $kontrakmaterial->satuan->nama_satuan }}</td>
+                            <td>{{ $kontrakmaterial->stokMaterial->satuan->nama_satuan }}</td>
                             <td>{{ $kontrakmaterial->volume }}</td>
                             <td>{{ $kontrakmaterial->tgl_aktif }}</td>
                             <td>{{ $kontrakmaterial->tgl_berakhir }}</td>
-                            <td>{{ $kontrakmaterial->tgl_terkirim }}</td>
+                            <td>{{ $kontrakmaterial->transaksiTerakhir?->tgl_keluar_masuk ?? '—' }}</td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('kontrakmaterials.edit', $kontrakmaterial) }}" class="btn btn-outline-primary btn-sm"
                                     aria-label="Ubah Kontrak Material {{ $kontrakmaterial->stokMaterial->nama_material }}">Ubah</a>

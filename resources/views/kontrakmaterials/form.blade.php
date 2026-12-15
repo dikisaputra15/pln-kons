@@ -13,8 +13,7 @@
 
                     @foreach ([
                         'id_material' => ['Material', $stokmaterials, 'stokmaterials.create'],
-                        'id_pelaksana' => ['Pelaksana', $pelaksanas, 'pelaksanas.create'],
-                        'id_satuan' => ['Satuan', $satuans, 'satuans.create'],
+                        'id_pelaksana' => ['Penyedia', $pelaksanas, 'pelaksanas.create'],
                     ] as $field => [$label, $options, $createRoute])
                         <div class="form-group">
                             <label for="{{ $field }}">{{ $label }}</label>
@@ -38,6 +37,11 @@
                         </div>
                     @endforeach
 
+                    <div class="form-group">
+                        <label for="satuan">Satuan</label>
+                        <input id="satuan" class="form-control" readonly placeholder="Pilih Material">
+                    </div>
+
                     <x-stisla.form-input name="volume" label="Volume" type="number"
                         :value="old('volume', $kontrakmaterial?->volume)" min="0" step="any" required />
 
@@ -47,16 +51,28 @@
                     <x-stisla.form-input name="tgl_berakhir" label="Tanggal Berakhir" type="date"
                         :value="old('tgl_berakhir', $kontrakmaterial?->tgl_berakhir)" required />
 
-                    <x-stisla.form-input name="tgl_terkirim" label="Tanggal Terkirim" type="date"
-                        :value="old('tgl_terkirim', $kontrakmaterial?->tgl_terkirim)" required />
+                    <div class="form-group">
+                        <label for="tanggal_pengiriman">Tanggal Pengiriman</label>
+                        <input id="tanggal_pengiriman" class="form-control" readonly
+                            value="{{ $kontrakmaterial?->transaksiTerakhir?->tgl_keluar_masuk }}" placeholder="Diambil dari tabel Keluar Masuk Material">
+                    </div>
 
                     <a href="{{ route('kontrakmaterials.index') }}" class="btn btn-light">Batal</a>
                     <button type="submit" class="btn btn-primary"
-                        @disabled($stokmaterials->isEmpty() || $pelaksanas->isEmpty() || $satuans->isEmpty())>
+                        @disabled($stokmaterials->isEmpty() || $pelaksanas->isEmpty())>
                         {{ $kontrakmaterial ? 'Simpan Perubahan' : 'Simpan Kontrak Material' }}
                     </button>
                 </form>
             </x-stisla.card>
         </div>
     </div>
+    <script>
+        const materialSelect = document.getElementById('id_material');
+        const satuanByMaterial = @js($satuanByMaterial);
+        function updateSatuan() {
+            document.getElementById('satuan').value = satuanByMaterial[materialSelect.value] ?? '';
+        }
+        materialSelect.addEventListener('change', updateSatuan);
+        updateSatuan();
+    </script>
 </x-stisla.dashboard.layout>
