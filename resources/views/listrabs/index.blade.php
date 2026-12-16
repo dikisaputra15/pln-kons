@@ -23,6 +23,9 @@
                         <th scope="col">GI</th>
                         <th scope="col">Trafo GI</th>
                         <th scope="col">Penyulang</th>
+                        @foreach (\App\Models\Listrab::COST_COLUMNS as $label)
+                            <th scope="col" class="text-right text-nowrap">{{ $label }}</th>
+                        @endforeach
                         <th scope="col" class="text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -40,6 +43,9 @@
                             <td>{{ $listrab->penyulang?->trafogi?->gi?->nama_gi ?? '—' }}</td>
                             <td>{{ $listrab->penyulang?->trafogi?->nama_trafo_gi ?? '—' }}</td>
                             <td>{{ $listrab->penyulang?->nama_penyulang ?? '—' }}</td>
+                            @foreach ($listrab::COST_COLUMNS as $field => $label)
+                                <td class="text-right text-nowrap">Rp {{ number_format($listrab->{$field}, 2, ',', '.') }}</td>
+                            @endforeach
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('listrabs.show', $listrab) }}" class="btn btn-outline-secondary btn-sm">Detail</a>
                                 <a href="{{ route('listrabs.edit', $listrab) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
@@ -53,7 +59,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="12" class="text-center text-muted">Belum ada data List RAB.</td>
+                            <td colspan="16" class="text-center text-muted">Belum ada data List RAB.</td>
                         </tr>
                     @endforelse
                 </tbody>

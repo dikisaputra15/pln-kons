@@ -29,7 +29,8 @@ class ListrabControllerTest extends TestCase
         $data = $this->rabData();
 
         $this->get(route('home'))->assertOk()->assertSee(route('listrabs.index'));
-        $this->get(route('listrabs.create'))->assertOk()->assertSeeText('PDR / Multiguna');
+        $this->get(route('listrabs.create'))->assertOk()->assertSeeText('PDR / Multiguna')
+            ->assertSeeTextInOrder(['Nilai MDU', 'Nilai NMDU', 'Nilai Jasa', 'Nilai Total']);
 
         $this->post(route('listrabs.store'), [
             ...$data,
@@ -42,9 +43,11 @@ class ListrabControllerTest extends TestCase
         Storage::disk('local')->assertExists($originalPath);
 
         $names = ['Unit Induk A', 'Unit A', 'Kontrak A', 'KHS A', 'Program A', 'GI A', 'Trafo A', 'Penyulang A'];
-        $this->get(route('listrabs.index'))->assertOk()->assertSeeTextInOrder($names);
+        $this->get(route('listrabs.index'))->assertOk()->assertSeeTextInOrder($names)
+            ->assertSeeTextInOrder(['Rp 1.000,50', 'Rp 2.000,00', 'Rp 300,25', 'Rp 3.300,75']);
         $this->get(route('listrabs.show', $listrab))->assertOk()
             ->assertSeeTextInOrder($names)
+            ->assertSeeText('Rp 3.300,75')
             ->assertSeeText('Alamat uji')
             ->assertSeeText('2026-12-01')
             ->assertSee(route('listrabs.pdf', [$listrab, 'pdf_sld']));
@@ -55,8 +58,10 @@ class ListrabControllerTest extends TestCase
         $this->put(route('listrabs.update', $listrab), [
             ...$data,
             'status' => 'Survey',
+            'nilai_jasa' => 400,
+            'nilai_total' => 1,
         ])->assertRedirectToRoute('listrabs.index');
-        $this->assertDatabaseHas('listrabs', ['id' => $listrab->id, 'status' => 'Survey', 'pdf_sld' => $originalPath]);
+        $this->assertDatabaseHas('listrabs', ['id' => $listrab->id, 'status' => 'Survey', 'nilai_total' => 3400.50, 'pdf_sld' => $originalPath]);
 
         $this->put(route('listrabs.update', $listrab), [
             ...$data,
@@ -120,6 +125,9 @@ class ListrabControllerTest extends TestCase
             'peruntukan' => 'Rumah',
             'jumlah' => 1,
             'delta_daya' => 900.5,
+            'nilai_mdu' => 1000.50,
+            'nilai_nmdu' => 2000,
+            'nilai_jasa' => 300.25,
             'jenis_permohonan' => 'Pasang Baru',
             'status' => 'Verifikasi / Probing',
             'jenis' => 'WO',

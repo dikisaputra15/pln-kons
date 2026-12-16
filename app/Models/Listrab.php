@@ -8,6 +8,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Listrab extends Model
 {
+    public const COST_FIELDS = [
+        'nilai_mdu' => 'Nilai MDU',
+        'nilai_nmdu' => 'Nilai NMDU',
+        'nilai_jasa' => 'Nilai Jasa',
+    ];
+
+    public const COST_COLUMNS = [...self::COST_FIELDS, 'nilai_total' => 'Nilai Total'];
+
     public const OPTIONS = [
         'jenis_permohonan' => ['Pasang Baru', 'Perubahan Daya', 'Turun Daya', 'Berhenti Berlangganan', 'Cuti Daya', 'PDR / Multiguna', 'Migrasi'],
         'status' => ['Verifikasi / Probing', 'Survey', 'Proses REKSIS', 'Verifikasi Pemasaran', 'Pembuatan WO', 'Pemesanan Material', 'Proses Penyambungan', 'Penyalaan', 'Selesai'],
@@ -37,6 +45,9 @@ class Listrab extends Model
         'alamat',
         'jumlah',
         'delta_daya',
+        'nilai_mdu',
+        'nilai_nmdu',
+        'nilai_jasa',
         'jenis_permohonan',
         'nomor_pic',
         'peruntukan',

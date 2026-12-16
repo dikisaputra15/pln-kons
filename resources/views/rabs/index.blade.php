@@ -18,6 +18,8 @@
                         <th scope="col">Program</th>
                         <th scope="col">PRK</th>
                         <th scope="col">Kontrak</th>
+                        <th scope="col" class="text-right" title="Harga Satuan Analisa">HSA</th>
+                        <th scope="col" class="text-right" title="Harga Satuan Kontrak">HS</th>
                         <th scope="col">Jumlah Harga</th>
                         <th scope="col" class="text-right">Aksi</th>
                     </tr>
@@ -31,6 +33,9 @@
                             <td>{{ $rab->prk?->program?->nama_program ?? '—' }}</td>
                             <td>{{ $rab->prk?->nama_prk ?? '—' }}</td>
                             <td>{{ $rab->kontrak?->uraian_kontrak ?? '—' }}</td>
+                            @foreach ([$rab->item?->harga_satuan_analisa, $rab->item?->harga_satuan_kontrak] as $harga)
+                                <td class="text-right text-nowrap">{{ $harga === null ? '—' : 'Rp '.number_format((float) $harga, 2, ',', '.') }}</td>
+                            @endforeach
                             <td>{{ $rab->jumlah_harga }}</td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('rabs.show', $rab) }}" class="btn btn-outline-secondary btn-sm">Detail</a>
@@ -45,7 +50,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center text-muted">Belum ada data RAB.</td>
+                            <td colspan="10" class="text-center text-muted">Belum ada data RAB.</td>
                         </tr>
                     @endforelse
                 </tbody>

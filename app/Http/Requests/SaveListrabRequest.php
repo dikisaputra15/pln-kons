@@ -26,6 +26,7 @@ class SaveListrabRequest extends FormRequest
             'alamat' => ['required', 'string', 'max:16000'],
             'jumlah' => ['required', 'integer', 'between:-2147483648,2147483647'],
             'delta_daya' => $number,
+            ...array_fill_keys(array_keys(Listrab::COST_FIELDS), ['sometimes', 'required', 'decimal:0,2', 'between:0,9999999999999.99']),
             'nomor_pic' => $text,
             'peruntukan' => $text,
             'tgl_permohonan' => $date,

@@ -41,7 +41,7 @@ class RabControllerTest extends TestCase
             ['Kontrak / KR', 'Disetujui', 400],
             ['Kontrak', 'Disetujui', 100],
         ] as $index => [$jenis, $status, $harga]) {
-            $other = $list->replicate();
+            $other = $list->replicate(['nilai_total']);
             $other->fill(['jenis' => $jenis, 'status_anggaran' => $status, 'no_wo' => 'PRK-'.$index])->save();
             Rab::query()->create([...$data, 'id_list_rab' => $other->id, 'jumlah_harga' => $harga]);
         }
@@ -85,13 +85,19 @@ class RabControllerTest extends TestCase
         $this->get(route('rabs.create'))->assertOk()
             ->assertSeeText('Pelanggan A / WO 0001')
             ->assertSeeText('Kabel Tembaga')
+            ->assertSeeText('HSA (Harga Satuan Analisa)')
+            ->assertSeeText('HS (Harga Satuan Kontrak)')
+            ->assertSee('data-hsa="Rp 1.234,50"', false)
+            ->assertSee('data-hs="Rp 2.000,00"', false)
             ->assertDontSeeText('Unit A');
         $this->post(route('rabs.store'), $data)->assertRedirectToRoute('rabs.index');
 
         $rab = Rab::query()->sole();
         $this->assertDatabaseHas('rabs', $data);
         $this->get(route('rabs.index'))->assertOk()->assertSeeTextInOrder([
+            'HSA', 'HS', 'Jumlah Harga',
             'Pelanggan A', '0001', 'Kabel Tembaga', 'Program A', 'PRK A', 'Kontrak A',
+            'Rp 1.234,50', 'Rp 2.000,00',
         ]);
         $this->get(route('rabs.show', $rab))->assertOk()->assertSeeTextInOrder([
             'Pelanggan A', '0001', 'Kabel Tembaga', 'Jenis Material', 'Program A', 'PRK A',

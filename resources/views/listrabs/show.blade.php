@@ -23,10 +23,12 @@
 
     <x-stisla.card title="Data RAB">
         <dl class="row">
-            @foreach (['id', ...$listrab->getFillable(), 'created_at', 'updated_at'] as $field)
-                <dt class="col-sm-4">{{ str($field)->headline() }}</dt>
+            @foreach (['id', ...$listrab->getFillable(), 'nilai_total', 'created_at', 'updated_at'] as $field)
+                <dt class="col-sm-4">{{ $listrab::COST_COLUMNS[$field] ?? str($field)->headline() }}</dt>
                 <dd class="col-sm-8 text-break">
-                    @if ($listrab->{$field} && in_array($field, \App\Models\Listrab::PDF_FIELDS, true))
+                    @if (isset($listrab::COST_COLUMNS[$field]))
+                        Rp {{ number_format($listrab->{$field}, 2, ',', '.') }}
+                    @elseif ($listrab->{$field} && in_array($field, \App\Models\Listrab::PDF_FIELDS, true))
                         @if (\App\Models\Listrab::isManagedPdf($listrab->{$field}))
                             <a href="{{ route('listrabs.pdf', [$listrab, $field]) }}">Unduh PDF</a>
                         @else

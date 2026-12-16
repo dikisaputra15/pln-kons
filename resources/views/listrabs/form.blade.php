@@ -107,6 +107,22 @@
             </x-stisla.card>
         @endforeach
 
+        <x-stisla.card title="Nilai RAB">
+            <div class="row" id="rab-costs">
+                @foreach ($listrab::COST_FIELDS as $name => $label)
+                    <div class="col-md-6 col-lg-3">
+                        <x-stisla.form-input :name="$name" :label="$label.' (Rp)'"
+                            type="number" min="0" max="9999999999999.99" step="0.01"
+                            :value="old($name, $listrab->{$name} ?? 0)" required />
+                    </div>
+                @endforeach
+                <div class="col-md-6 col-lg-3">
+                    <x-stisla.form-input name="nilai_total" label="Nilai Total"
+                        :value="'Rp '.number_format($listrab->nilai_total ?? 0, 2, ',', '.')" readonly />
+                </div>
+            </div>
+        </x-stisla.card>
+
         <x-stisla.card title="Lampiran PDF">
             <p class="text-muted">Lampiran opsional. Ukuran maksimal 10 MB per file.</p>
             <div class="row">
@@ -124,4 +140,19 @@
             <button type="submit" class="btn btn-primary">Simpan</button>
         </x-stisla.card>
     </form>
+
+    <script>
+        const costs = document.getElementById('rab-costs');
+        const amounts = costs.querySelectorAll('input[type="number"]');
+        const rupiah = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        function updateRabTotal() {
+            let cents = 0;
+            amounts.forEach(input => cents += Math.round((input.valueAsNumber || 0) * 100));
+            document.getElementById('nilai_total').value = 'Rp ' + rupiah.format(cents / 100);
+        }
+
+        costs.addEventListener('input', updateRabTotal);
+        updateRabTotal();
+    </script>
 </x-stisla.dashboard.layout>

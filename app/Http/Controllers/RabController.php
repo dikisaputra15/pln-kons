@@ -74,8 +74,8 @@ class RabController extends Controller
         return view('rabs.form', [
             'rab' => $rab,
             'listRabs' => Listrab::query()->orderBy('nama_pelanggan')->orderBy('id')->get(['id', 'nama_pelanggan', 'id_wo']),
-            'items' => Item::query()->orderBy('uraian_item')->orderBy('id')->pluck('uraian_item', 'id')
-                ->map(fn (?string $description, int $id): string => filled($description) ? $description : "Item #{$id} (uraian kosong)"),
+            'items' => Item::query()->orderBy('uraian_item')->orderBy('id')
+                ->get(['id', 'uraian_item', 'harga_satuan_analisa', 'harga_satuan_kontrak'])->keyBy('id'),
             'prks' => Prk::query()->with('program:id,nama_program')->orderBy('nama_prk')->orderBy('id')
                 ->get(['id', 'nama_prk', 'id_program']),
             'kontraks' => Kontrak::query()->orderBy('uraian_kontrak')->orderBy('id')->pluck('uraian_kontrak', 'id'),
