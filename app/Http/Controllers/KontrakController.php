@@ -16,7 +16,7 @@ class KontrakController extends Controller
     {
         return view('kontraks.index', [
             'kontraks' => Kontrak::query()
-                ->with(['khs:id,id_pelaksana,nama_khs', 'khs.pelaksana:id,nama_pelaksana', 'program:id,nama_program', 'prk:id,nama_prk'])
+                ->with(['khs:id,id_pelaksana,nama_khs,no_kontrak', 'khs.pelaksana:id,nama_pelaksana', 'program:id,nama_program', 'prk:id,nama_prk'])
                 ->withSum('rincianKontrak as total_kontrak', 'jumlah_harga')
                 ->orderBy('uraian_kontrak')
                 ->orderBy('id')
@@ -65,9 +65,10 @@ class KontrakController extends Controller
             'programs' => Program::query()->orderBy('nama_program')->get(['id', 'nama_program']),
             'prks' => Prk::query()->orderBy('nama_prk')->get(['id', 'id_program', 'nama_prk']),
             'daftarKhs' => Khs::query()
+                ->with('pelaksana:id,nama_pelaksana')
                 ->orderBy('nama_khs')
                 ->orderBy('id')
-                ->get(['id', 'nama_khs']),
+                ->get(['id', 'id_pelaksana', 'nama_khs', 'no_kontrak']),
         ]);
     }
 }

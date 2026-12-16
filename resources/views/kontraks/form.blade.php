@@ -11,6 +11,8 @@
                         @method('PUT')
                     @endif
 
+                    <x-stisla.form-input name="no_kontrak" label="Nomor Kontrak" type="text"
+                        :value="old('no_kontrak', $kontrak?->no_kontrak)" maxlength="255" required />
                     <x-stisla.form-input name="uraian_kontrak" label="Uraian Kontrak" type="text"
                         :value="old('uraian_kontrak', $kontrak?->uraian_kontrak)" maxlength="255" required />
 
@@ -32,6 +34,13 @@
                         @enderror
                     </div>
 
+                    @php($isNonKhs = old('jenis_kontrak', $kontrak?->jenis_kontrak) === 'NON KHS')
+                    <div id="pelaksana-fields" @if (! $isNonKhs) hidden @endif>
+                        <x-stisla.form-input name="nama_pelaksana" label="Nama Pelaksana" type="text"
+                            :value="old('nama_pelaksana', $kontrak?->nama_pelaksana)" maxlength="255"
+                            :required="$isNonKhs" :disabled="! $isNonKhs" />
+                    </div>
+
                     @php($isKhs = old('jenis_kontrak', $kontrak?->jenis_kontrak) === 'KHS')
                     <div id="khs-fields" @if (! $isKhs) hidden @endif>
                         @if ($daftarKhs->isEmpty())
@@ -49,7 +58,7 @@
                                 <option value="">Pilih KHS</option>
                                 @foreach ($daftarKhs as $khs)
                                     <option value="{{ $khs->id }}" @selected(old('id_khs', $kontrak?->id_khs) == $khs->id)>
-                                        {{ $khs->nama_khs }}
+                                        {{ $khs->keteranganKontrak() }}
                                     </option>
                                 @endforeach
                             </select>
@@ -95,7 +104,12 @@
     <script>
         const jenisKontrak = document.getElementById('jenis_kontrak');
         const khs = document.getElementById('id_khs');
+        const pelaksana = document.getElementById('nama_pelaksana');
         function updateKhs() {
+            const isNonKhs = jenisKontrak.value === 'NON KHS';
+            document.getElementById('pelaksana-fields').hidden = !isNonKhs;
+            pelaksana.disabled = !isNonKhs;
+            pelaksana.required = isNonKhs;
             const isKhs = jenisKontrak.value === 'KHS';
             document.getElementById('khs-fields').hidden = !isKhs;
             khs.disabled = !isKhs;

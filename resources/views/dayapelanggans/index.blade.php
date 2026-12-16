@@ -14,6 +14,7 @@
                     <tr>
                         <th scope="col">ID Pelanggan</th>
                         <th scope="col">Uraian</th>
+                        <th scope="col">Jumlah PLG</th>
                         <th scope="col">Tarif Awal</th>
                         <th scope="col">Daya Awal (VA)</th>
                         <th scope="col">Tarif Akhir</th>
@@ -26,6 +27,7 @@
                         <tr>
                             <th scope="row">{{ $dayapelanggan->listRab?->id_pelanggan ?? $dayapelanggan->id_pelanggan }}</th>
                             <td>{{ $dayapelanggan->listRab?->nama_pelanggan ?? '—' }}</td>
+                            <td>{{ $dayapelanggan->jumlah_plg }}</td>
                             <td>{{ $dayapelanggan->tarif_awal }}</td>
                             <td>{{ $dayapelanggan->daya_awal }}</td>
                             <td>{{ $dayapelanggan->tarif_akhir }}</td>
@@ -45,7 +47,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted">Belum ada data daya pelanggan.</td>
+                            <td colspan="8" class="text-center text-muted">Belum ada data daya pelanggan.</td>
                         </tr>
                     @endforelse
                 </tbody>

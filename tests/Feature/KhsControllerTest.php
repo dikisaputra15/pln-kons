@@ -23,7 +23,7 @@ class KhsControllerTest extends TestCase
         $this->actingAs(User::factory()->create());
         $pelaksana = Pelaksana::query()->create(['nama_pelaksana' => 'PT Karya Listrik']);
         $otherPelaksana = Pelaksana::query()->create(['nama_pelaksana' => 'PT Mitra Teknik']);
-        $data = ['id_pelaksana' => $pelaksana->id, 'nama_khs' => 'Pembangunan Jaringan', 'pagu_khs' => '1500000.75'];
+        $data = ['id_pelaksana' => $pelaksana->id, 'no_kontrak' => '001/KHS-A', 'nama_khs' => 'Pembangunan Jaringan', 'pagu_khs' => '1500000.75'];
 
         $this->get(route('home'))->assertOk()->assertSee(route('khs.index'));
         $this->get(route('khs.create'))->assertOk()->assertSeeText('PT Karya Listrik');
@@ -39,15 +39,21 @@ class KhsControllerTest extends TestCase
         }
 
         $this->get(route('khs.index'))->assertOk()
-            ->assertSeeTextInOrder(['Pembangunan Jaringan', 'PT Karya Listrik', 'Rp 1.500.000,75', 'Rp 1.000.000,25']);
+            ->assertSeeTextInOrder(['Pembangunan Jaringan', '001/KHS-A', 'PT Karya Listrik', 'Rp 1.500.000,75', 'Rp 1.000.000,25']);
         $this->get(route('khs.edit', $khs))->assertOk()
             ->assertSee('value="'.$pelaksana->id.'" selected', false)
+            ->assertSee('value="001/KHS-A"', false)
             ->assertSee('value="1.500.000,75"', false)
             ->assertSee('value="Rp 1.000.000,25"', false);
 
-        $updatedData = ['id_pelaksana' => $otherPelaksana->id, 'nama_khs' => 'Penggantian Jaringan', 'pagu_khs' => 2500000];
+        $updatedData = ['id_pelaksana' => $otherPelaksana->id, 'no_kontrak' => '001/KHS-A', 'nama_khs' => 'Penggantian Jaringan', 'pagu_khs' => 2500000];
         $this->put(route('khs.update', $khs), $updatedData)->assertRedirectToRoute('khs.index');
         $this->assertDatabaseHas(Khs::class, ['id' => $khs->id, ...$updatedData]);
+
+        $this->post(route('khs.store'), $data)->assertSessionHasErrors('no_kontrak');
+        $otherKhs = Khs::query()->create([...$data, 'no_kontrak' => '002/KHS-A']);
+        $this->put(route('khs.update', $khs), [...$updatedData, 'no_kontrak' => $otherKhs->no_kontrak])
+            ->assertSessionHasErrors('no_kontrak');
 
         $this->delete(route('khs.destroy', $khs))->assertRedirectToRoute('khs.index');
         $this->assertModelMissing($khs);
@@ -63,7 +69,7 @@ class KhsControllerTest extends TestCase
             'nama_khs' => str_repeat('A', 256),
             'pagu_khs' => -1,
             'total_nilai_kontrak' => '1e999',
-        ])->assertSessionHasErrors(['id_pelaksana', 'nama_khs', 'pagu_khs']);
+        ])->assertSessionHasErrors(['id_pelaksana', 'no_kontrak', 'nama_khs', 'pagu_khs']);
 
         $this->assertDatabaseEmpty(Khs::class);
     }

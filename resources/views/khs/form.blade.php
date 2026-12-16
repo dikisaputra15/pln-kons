@@ -37,6 +37,8 @@
 
                     <x-stisla.form-input name="nama_khs" label="Nama KHS" type="text"
                         :value="old('nama_khs', $khs?->nama_khs)" maxlength="255" required />
+                    <x-stisla.form-input name="no_kontrak" label="Nomor Kontrak" type="text"
+                        :value="old('no_kontrak', $khs?->no_kontrak)" maxlength="255" required />
 
                     <x-stisla.form-input name="pagu_khs" label="Pagu KHS (Rp)" type="text" inputmode="decimal"
                         :value="old('pagu_khs', $khs ? number_format($khs->pagu_khs, 2, ',', '.') : '')"

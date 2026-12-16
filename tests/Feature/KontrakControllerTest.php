@@ -24,6 +24,7 @@ class KontrakControllerTest extends TestCase
         $this->actingAs(User::factory()->create());
         $pelaksana = Pelaksana::query()->create(['nama_pelaksana' => 'PT Karya Listrik']);
         $khs = $pelaksana->khs()->create([
+            'no_kontrak' => '001/KHS',
             'nama_khs' => 'KHS Distribusi',
             'pagu_khs' => 5000000,
             'total_nilai_kontrak' => 0,
@@ -34,6 +35,7 @@ class KontrakControllerTest extends TestCase
         $otherProgram = $unit->program()->create(['nama_program' => 'Penguatan Jaringan', 'pagu' => 7000000]);
         $prk = $program->prk()->create(['nama_prk' => 'PRK A', 'pagu' => 1000]);
         $data = [
+            'no_kontrak' => '002/SPK',
             'id_program' => $program->id,
             'id_prk' => $prk->id,
             'id_khs' => $khs->id,
@@ -43,7 +45,7 @@ class KontrakControllerTest extends TestCase
 
         $this->get(route('home'))->assertOk()->assertSee(route('kontraks.index'));
         $this->get(route('kontraks.create'))->assertOk()
-            ->assertSeeText('KHS Distribusi')
+            ->assertSeeText('KHS Distribusi — 001/KHS — PT Karya Listrik')
             ->assertSee('value="KHS"', false)
             ->assertSee('value="NON KHS"', false);
         $this->post(route('kontraks.store'), [...$data, 'id_khs' => null, 'id_program' => $otherProgram->id])
@@ -53,14 +55,21 @@ class KontrakControllerTest extends TestCase
         $kontrak = $khs->kontrak()->sole();
         $this->assertDatabaseHas(Kontrak::class, $data);
         $this->get(route('kontraks.index'))->assertOk()
-            ->assertSeeTextInOrder(['Pembangunan Jaringan', 'KHS', 'KHS Distribusi', 'PT Karya Listrik', 'Perluasan Jaringan', 'PRK A', '0']);
+            ->assertSeeTextInOrder(['002/SPK', 'Pembangunan Jaringan', 'KHS', 'KHS Distribusi — 001/KHS — PT Karya Listrik', 'PT Karya Listrik', 'Perluasan Jaringan', 'PRK A', '0']);
         $this->get(route('kontraks.edit', $kontrak))->assertOk()
             ->assertSee('value="KHS" selected', false);
 
+        $this->post(route('kontraks.store'), $data)->assertSessionHasErrors('no_kontrak');
         $data['jenis_kontrak'] = 'NON KHS';
+        $this->put(route('kontraks.update', $kontrak), $data)->assertSessionHasErrors('nama_pelaksana');
+        $data['nama_pelaksana'] = 'PT Mandiri';
         $this->put(route('kontraks.update', $kontrak), $data)->assertRedirectToRoute('kontraks.index');
         $this->assertDatabaseHas(Kontrak::class, ['id' => $kontrak->id, ...$data, 'id_khs' => null]);
-        $this->get(route('kontraks.index'))->assertOk()->assertSeeText('NON KHS');
+        $this->get(route('kontraks.index'))->assertOk()->assertSeeTextInOrder(['NON KHS', 'PT Mandiri']);
+        $this->get(route('kontraks.edit', $kontrak))->assertSee('value="PT Mandiri"', false);
+        $this->put(route('kontraks.update', $kontrak), [...$data, 'jenis_kontrak' => 'KHS'])
+            ->assertRedirectToRoute('kontraks.index');
+        $this->assertDatabaseHas(Kontrak::class, ['id' => $kontrak->id, 'id_khs' => $khs->id, 'nama_pelaksana' => null]);
 
         $this->delete(route('kontraks.destroy', $kontrak))->assertRedirectToRoute('kontraks.index');
         $this->assertModelMissing($kontrak);
@@ -76,7 +85,7 @@ class KontrakControllerTest extends TestCase
             'uraian_kontrak' => str_repeat('A', 256),
             'jenis_kontrak' => 'Lainnya',
             'nilai_kontrak' => -1,
-        ])->assertSessionHasErrors(['id_khs', 'uraian_kontrak', 'jenis_kontrak']);
+        ])->assertSessionHasErrors(['no_kontrak', 'id_khs', 'uraian_kontrak', 'jenis_kontrak']);
         $this->assertDatabaseEmpty(Kontrak::class);
     }
 }

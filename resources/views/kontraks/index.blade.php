@@ -12,9 +12,10 @@
             <table class="table table-striped">
                 <thead>
                     <tr>
+                        <th scope="col">Nomor Kontrak</th>
                         <th scope="col">Uraian Kontrak</th>
                         <th scope="col">Jenis Kontrak</th>
-                        <th scope="col">Nama KHS</th>
+                        <th scope="col">KHS</th>
                         <th scope="col">Nama Pelaksana</th>
                         <th scope="col">Program</th>
                         <th scope="col">PRK</th>
@@ -25,10 +26,11 @@
                 <tbody>
                     @forelse ($kontraks as $kontrak)
                         <tr>
+                            <td>{{ $kontrak->no_kontrak ?? '—' }}</td>
                             <th scope="row">{{ $kontrak->uraian_kontrak }}</th>
                             <td>{{ $kontrak->jenis_kontrak }}</td>
-                            <td>{{ $kontrak->khs?->nama_khs ?? '—' }}</td>
-                            <td>{{ $kontrak->khs?->pelaksana?->nama_pelaksana ?? '—' }}</td>
+                            <td>{{ $kontrak->khs?->keteranganKontrak() ?? '—' }}</td>
+                            <td>{{ $kontrak->nama_pelaksana ?? $kontrak->khs?->pelaksana?->nama_pelaksana ?? '—' }}</td>
                             <td>{{ $kontrak->program?->nama_program ?? '—' }}</td>
                             <td>{{ $kontrak->prk?->nama_prk ?? '—' }}</td>
                             <td>{{ $kontrak->total_kontrak ?? 0 }}</td>
@@ -47,7 +49,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center text-muted">Belum ada data Kontrak.</td>
+                            <td colspan="9" class="text-center text-muted">Belum ada data Kontrak.</td>
                         </tr>
                     @endforelse
                 </tbody>

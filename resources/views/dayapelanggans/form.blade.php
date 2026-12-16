@@ -36,6 +36,16 @@
                         <input id="uraian" class="form-control" readonly placeholder="Pilih ID Pelanggan">
                     </div>
 
+                    <div class="form-group">
+                        <label for="jumlah_plg">Jumlah PLG</label>
+                        <input type="number" id="jumlah_plg" name="jumlah_plg" min="1" max="4294967295" required
+                            value="{{ old('jumlah_plg', $dayapelanggan?->jumlah_plg ?? 1) }}"
+                            class="form-control @error('jumlah_plg') is-invalid @enderror">
+                        @error('jumlah_plg')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
                     @foreach (['awal' => 'Awal', 'akhir' => 'Akhir'] as $stage => $label)
                         @php($tarif = 'tarif_'.$stage)
                         @php($daya = 'daya_'.$stage)

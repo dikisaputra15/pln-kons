@@ -10,6 +10,7 @@ class Dayapelanggan extends Model
     protected $fillable = [
         'id_list_rab',
         'id_pelanggan',
+        'jumlah_plg',
         'tarif_awal',
         'daya_awal',
         'tarif_akhir',

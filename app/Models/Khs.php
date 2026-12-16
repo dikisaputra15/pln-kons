@@ -13,6 +13,7 @@ class Khs extends Model
     protected $fillable = [
         'id_pelaksana',
         'nama_khs',
+        'no_kontrak',
         'pagu_khs',
     ];
 
@@ -32,6 +33,11 @@ class Khs extends Model
         return $this->kontrakDenganNilai->sum(
             fn (Kontrak $kontrak): float => $kontrak->list_rab_exists ? ($kontrak->total_kontrak ?? 0) : $kontrak->nilai_kontrak
         );
+    }
+
+    public function keteranganKontrak(): string
+    {
+        return implode(' — ', [$this->nama_khs, $this->no_kontrak ?? 'Nomor belum diisi', $this->pelaksana?->nama_pelaksana ?? 'Pelaksana belum diisi']);
     }
 
     public function pelaksana(): BelongsTo

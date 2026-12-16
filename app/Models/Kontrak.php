@@ -13,6 +13,8 @@ class Kontrak extends Model
 
     protected $fillable = [
         'id_khs',
+        'no_kontrak',
+        'nama_pelaksana',
         'uraian_kontrak',
         'jenis_kontrak',
         'id_program',

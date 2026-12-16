@@ -13,6 +13,7 @@
                 <thead>
                     <tr>
                         <th scope="col">Nama KHS</th>
+                        <th scope="col">Nomor Kontrak</th>
                         <th scope="col">Pelaksana</th>
                         <th scope="col">Pagu KHS</th>
                         <th scope="col">Total Nilai Kontrak</th>
@@ -23,6 +24,7 @@
                     @forelse ($daftarKhs as $khs)
                         <tr>
                             <th scope="row">{{ $khs->nama_khs }}</th>
+                            <td>{{ $khs->no_kontrak ?? '—' }}</td>
                             <td>{{ $khs->pelaksana->nama_pelaksana }}</td>
                             <td>Rp {{ number_format($khs->pagu_khs, 2, ',', '.') }}</td>
                             <td>Rp {{ number_format($khs->totalNilaiKontrak(), 2, ',', '.') }}</td>
@@ -41,7 +43,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-muted">Belum ada data KHS.</td>
+                            <td colspan="6" class="text-center text-muted">Belum ada data KHS.</td>
                         </tr>
                     @endforelse
                 </tbody>
